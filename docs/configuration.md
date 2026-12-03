@@ -119,8 +119,8 @@ synchronizes the current validated cookie ID, or clears it when missing, malform
 off session support, CSRF protection, or cookie validation. Keep `request`, `response`, `errorHandler`, `session`, and
 `user` out of `persistentComponents`.
 
-Use the bridge's `http\UploadedFile` for model uploads. Upload state resets before each request, including when
-`resetUploadedFiles=false`. Validate uploaded content and choose storage names in application code.
+Use the bridge's `http\UploadedFile` for model uploads. Upload state resets before each request.
+Validate uploaded content and choose storage names in application code.
 
 ## Stateless application settings
 
@@ -445,7 +445,7 @@ return $config;
 
 ### DELETE form bodies
 
-RoadRunner 2025.1.15 with HTTP plugin v5.3.0 drops URL-encoded DELETE fields before sending the request to PHP. The PHP
+RoadRunner 3.3.2 with HTTP plugin v6.1.3 still drops URL-encoded DELETE fields before sending the request to PHP. The PHP
 adapter cannot recover those fields. JSON DELETE bodies work with a configured JSON parser; applications that explicitly
 support method override can accept POST with `_method=DELETE` or `X-Http-Method-Override: DELETE`. Method override
 changes the wire method and must be part of the endpoint and proxy policy.

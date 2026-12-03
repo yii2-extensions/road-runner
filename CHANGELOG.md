@@ -5,10 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.4.2 Under development
+## 0.5.0 Under development
 
 - docs: align `README.md` badges and Security section with the standard, add skill prompts, contracts and Codex metadata, and add Scorecard.
 - ci: update workflows to `yii2-framework/actions` `v2.0.6` pinned to its release commit.
+- build!: require RoadRunner `3.3.2` and PSR Bridge `0.5`, and report response body read failures when chunking is disabled.
 
 ## 0.4.1 October 23, 2026
 

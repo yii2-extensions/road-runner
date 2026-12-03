@@ -134,6 +134,40 @@ final class ResponseBodyTest extends TestCase
         fclose($resource);
     }
 
+    public function testRecordsAndRethrowsContentFailures(): void
+    {
+        $failure = new RuntimeException('Read failure.');
+
+        $stream = $this->createMock(StreamInterface::class);
+
+        $stream
+            ->expects(self::once())
+            ->method('getContents')
+            ->willThrowException($failure);
+
+        $body = new ResponseBody($stream);
+
+        try {
+            $body->getContents();
+
+            self::fail(
+                'The original read failure must propagate.',
+            );
+        } catch (RuntimeException $e) {
+            self::assertSame(
+                $failure,
+                $e,
+                'The same failure instance must be rethrown.',
+            );
+        }
+
+        self::assertSame(
+            $failure,
+            $body->getFailure(),
+            'The failure must be retained.',
+        );
+    }
+
     /**
      * @param 'eof'|'read' $method
      */
@@ -170,5 +204,47 @@ final class ResponseBodyTest extends TestCase
                 'The failure must remain observable after a catch.',
             );
         }
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testRecordsAndRethrowsStringConversionFailures(bool $seekable): void
+    {
+        $failure = new RuntimeException('Read failure.');
+
+        $stream = $this->createMock(StreamInterface::class);
+
+        $stream
+            ->method('isSeekable')
+            ->willReturn($seekable);
+        $stream
+            ->expects($seekable ? self::once() : self::never())
+            ->method('rewind');
+        $stream
+            ->expects(self::once())
+            ->method('getContents')
+            ->willThrowException($failure);
+
+        $body = new ResponseBody($stream);
+
+        try {
+            $contents = (string) $body;
+
+            self::fail(
+                "A failed read must not become the body '{$contents}'.",
+            );
+        } catch (RuntimeException $e) {
+            self::assertSame(
+                $failure,
+                $e,
+                'The same failure instance must be rethrown.',
+            );
+        }
+
+        self::assertSame(
+            $failure,
+            $body->getFailure(),
+            'The failure must be retained.',
+        );
     }
 }

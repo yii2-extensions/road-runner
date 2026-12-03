@@ -46,7 +46,7 @@ Explore the ready-to-run Yii2 + RoadRunner application template.
 ## Installation
 
 ```bash
-composer require yii2-extensions/road-runner:^0.4 httpsoft/http-message
+composer require yii2-extensions/road-runner:^0.5 httpsoft/http-message
 ```
 
 Register the
@@ -131,7 +131,8 @@ metrics:
 
 ```bash
 # install RoadRunner binary
-vendor/bin/rr get
+vendor/bin/rr get-binary --filter=3.3.2 --no-config
+./rr --version
 
 # start the server
 ./rr serve
