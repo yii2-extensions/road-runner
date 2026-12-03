@@ -2,6 +2,9 @@
 
 ## 0.5.0
 
+- If your application requires both `yii2-extensions/road-runner` and `yii2-extensions/psr-bridge` directly at `^0.4`,
+  update both constraints to `^0.5` together. If PSR Bridge is only a transitive dependency, do not add a direct
+  requirement.
 - Use the RoadRunner 3.3.2 binary or later in the 3.x series. Remove any direct `spiral/roadrunner` constraint; the
   adapter now requires `roadrunner/roadrunner`. Follow the
   [upstream migration guide](https://github.com/roadrunner-server/docs/blob/release/v3/intro/v3-migration.md), including

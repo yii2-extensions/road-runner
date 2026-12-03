@@ -22,10 +22,9 @@ in <https://github.com/yii2-extensions/road-runner>:
 - `docs/installation.md`: package and binary setup.
 - `docs/configuration.md`: worker factories, sessions, and response lifecycle.
 - `docs/testing.md`: package checks and server smoke tests.
-- `UPGRADE.md`: consumer migration actions.
 
-Check the RoadRunner binary version separately from the Composer adapter. For upgrades, use the installation guide and
-`UPGRADE.md` for the installed adapter revision.
+Check the RoadRunner binary version separately from the Composer adapter. Before upgrading, read the installation guide
+and `UPGRADE.md` from the target adapter revision, not the version currently installed.
 
 Read the bridge's source or corresponding guide for exact request, cookie, upload, and stream behavior. Avoid
 substituting another runtime's APIs or loading unrelated guides.
