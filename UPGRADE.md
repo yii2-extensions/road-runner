@@ -2,10 +2,10 @@
 
 ## 0.5.0
 
-- Use the RoadRunner 3.3.2 binary or later in the 3.x series. Remove any direct `spiral/roadrunner` constraint;
-  the adapter now requires `roadrunner/roadrunner`. Follow the
-  [upstream migration guide](https://github.com/roadrunner-server/docs/blob/release/v3/intro/v3-migration.md),
-  including reversing the HTTP middleware list from v2025 to preserve its execution order.
+- Use the RoadRunner 3.3.2 binary or later in the 3.x series. Remove any direct `spiral/roadrunner` constraint; the
+  adapter now requires `roadrunner/roadrunner`. Follow the
+  [upstream migration guide](https://github.com/roadrunner-server/docs/blob/release/v3/intro/v3-migration.md), including
+  reversing the HTTP middleware list from v2025 to preserve its execution order.
 - Remove `resetUploadedFiles` from the bridge application config. PSR Bridge 0.5 resets upload state automatically.
 
 ## 0.4.0
