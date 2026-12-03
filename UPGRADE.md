@@ -1,5 +1,16 @@
 # Upgrade Guide
 
+## 0.5.0
+
+- If your application requires both `yii2-extensions/road-runner` and `yii2-extensions/psr-bridge` directly at `^0.4`,
+  update both constraints to `^0.5` together. If PSR Bridge is only a transitive dependency, do not add a direct
+  requirement.
+- Use the RoadRunner 3.3.2 binary or later in the 3.x series. Remove any direct `spiral/roadrunner` constraint; the
+  adapter now requires `roadrunner/roadrunner`. Follow the
+  [upstream migration guide](https://github.com/roadrunner-server/docs/blob/release/v3/intro/v3-migration.md), including
+  reversing the HTTP middleware list from v2025 to preserve its execution order.
+- Remove `resetUploadedFiles` from the bridge application config. PSR Bridge 0.5 resets upload state automatically.
+
 ## 0.4.0
 
 - Upgrade PHP to 8.3 or later and Yii to `~2.0.55 || ^22.0@dev`.

@@ -1442,6 +1442,71 @@ final class RoadRunnerTest extends TestCase
      * @throws InvalidConfigException if the configuration is invalid or incomplete.
      * @throws NotInstantiableException if a class or service can't be instantiated.
      */
+    public function testRunMethodReportsBodyReadFailureWithoutChunkedEmission(): void
+    {
+        $readFailure = new Exception('Stream read failed.');
+
+        // a bounded stream such as the bridge's `RangeStream` converts a failed read into an empty `string`.
+        $stream = self::createStub(StreamInterface::class);
+
+        $stream
+            ->method('__toString')
+            ->willReturn('');
+        $stream
+            ->method('getContents')
+            ->willThrowException($readFailure);
+
+        $transport = $this->createMock(WorkerInterface::class);
+
+        $transport
+            ->expects(self::never())
+            ->method('respond');
+        $transport
+            ->expects(self::once())
+            ->method('error')
+            ->with(self::stringContains('Stream read failed.'));
+
+        $worker = $this->getMockBuilder(PSR7Worker::class)
+            ->setConstructorArgs(
+                [
+                    $transport,
+                    new \HttpSoft\Message\ServerRequestFactory(),
+                    new StreamFactory(),
+                    new \HttpSoft\Message\UploadedFileFactory(),
+                ],
+            )
+            ->onlyMethods(['waitRequest'])
+            ->getMock();
+
+        $worker
+            ->expects(self::exactly(2))
+            ->method('waitRequest')
+            ->willReturn(new ServerRequest(), null);
+
+        Yii::$container->set(PSR7WorkerInterface::class, $worker);
+
+        $app = $this->createPartialMock(Application::class, ['handle', 'finalize', 'clean']);
+
+        $app
+            ->expects(self::once())
+            ->method('handle')
+            ->willReturn((new PsrResponse())->withBody($stream));
+        $app
+            ->expects(self::once())
+            ->method('finalize')
+            ->with(false);
+        $app
+            ->expects(self::once())
+            ->method('clean')
+            ->willReturn(false);
+
+        self::assertSame(
+            ExitCode::OK,
+            (new RoadRunner($app))->run(),
+            'A reported read failure must not stop the worker.',
+        );
+    }
+
     public function testRunMethodReturnsExitCodeOkWhenWorkerReturnsNull(): void
     {
         $this->worker = $this->createMock(WorkerInterface::class);

@@ -4,7 +4,7 @@
 
 - PHP 8.3 or higher with `sockets`, `filter`, and `mbstring` enabled.
 - Composer.
-- RoadRunner `^2025.1.8` with HTTP support.
+- RoadRunner `^3.3.2` with HTTP support.
 - Yii `~2.0.55 || ^22.0@dev`. Check the selected framework's PHP requirements too.
 - A PSR-7/PSR-17 implementation, such as HttpSoft, Nyholm, Guzzle PSR-7, or Laminas Diactoros.
 
@@ -13,7 +13,7 @@
 The examples use HttpSoft. Reuse an existing compatible message implementation if the application already has one.
 
 ```bash
-composer require yii2-extensions/road-runner:^0.4 httpsoft/http-message
+composer require yii2-extensions/road-runner:^0.5 httpsoft/http-message
 ```
 
 Keep Composer's advisory blocking enabled. Review the resolved dependencies, retain `composer.lock`, and run
@@ -27,7 +27,8 @@ and sessions, and create the [entry point and `.rr.yaml`](../README.md#basic-usa
 From the application root, obtain a binary compatible with the installed RoadRunner constraint and start it:
 
 ```bash
-vendor/bin/rr get
+vendor/bin/rr get-binary --filter=3.3.2 --no-config
+./rr --version
 ./rr serve
 ```
 

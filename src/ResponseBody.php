@@ -8,12 +8,12 @@ use Psr\Http\Message\StreamInterface;
 use Throwable;
 
 /**
- * Retains failures from streaming `read()` and `eof()` calls that an emitter may consume.
+ * Retains failures from the wrapped stream's read operations that an emitter may consume.
  */
 final class ResponseBody implements StreamInterface
 {
     /**
-     * Last failure raised by the wrapped stream's `read()` or `eof()` call, or `null` when none occurred.
+     * Last failure raised by a read operation of the wrapped stream, or `null` when none occurred.
      */
     private Throwable|null $failure = null;
 
@@ -25,11 +25,26 @@ final class ResponseBody implements StreamInterface
     public function __construct(private readonly StreamInterface $stream) {}
 
     /**
-     * Returns the entire contents of the wrapped stream.
+     * Returns the entire contents of the wrapped stream and retains any failure for {@see getFailure()}.
+     *
+     * Rewinds a seekable stream and reads its contents instead of converting the wrapped stream, whose own conversion
+     * may turn a failed read into an empty `string` that would be emitted as a successful empty response.
+     *
+     * @throws Throwable if the wrapped stream fails; the same instance is retained before it is rethrown.
      */
     public function __toString(): string
     {
-        return (string) $this->stream;
+        try {
+            if ($this->stream->isSeekable()) {
+                $this->stream->rewind();
+            }
+
+            return $this->stream->getContents();
+        } catch (Throwable $e) {
+            $this->failure = $e;
+
+            throw $e;
+        }
     }
 
     /**
@@ -67,11 +82,19 @@ final class ResponseBody implements StreamInterface
     }
 
     /**
-     * Returns the remaining contents of the wrapped stream.
+     * Returns the remaining contents of the wrapped stream and retains any failure for {@see getFailure()}.
+     *
+     * @throws Throwable if the wrapped stream fails; the same instance is retained before it is rethrown.
      */
     public function getContents(): string
     {
-        return $this->stream->getContents();
+        try {
+            return $this->stream->getContents();
+        } catch (Throwable $e) {
+            $this->failure = $e;
+
+            throw $e;
+        }
     }
 
     /**

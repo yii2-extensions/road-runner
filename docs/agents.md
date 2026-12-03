@@ -1,8 +1,8 @@
 # AI assistance
 
 The maintained source is [`skills/yii2-roadrunner-worker/SKILL.md`](../skills/yii2-roadrunner-worker/SKILL.md). It
-guides factory registration, the worker loop, response finalization, and request isolation. It does not install or start
-the server.
+guides factory registration, the worker loop, response finalization, buffered and streamed responses, and request
+isolation. It does not install or start the server.
 
 ## Install in an application
 
@@ -59,8 +59,10 @@ Check the installed directory and frontmatter, then open a fresh client session 
 discovery in its skill list and activate it explicitly. Installer `--list`, client discovery, activation, and functional
 application tests are separate evidence. Automatic selection depends on the client and model.
 
-The skill routes to the relevant package guide or upstream Markdown at the installed revision. It needs no private
-maintainer tools. Finish with [package and runtime checks](testing.md#worker-compatibility-checks).
+The skill routes to the relevant package guide or upstream Markdown at the installed revision. Use the site
+[API reference](https://yii2-framework.github.io/docs/extensions/road-runner/reference/) when its source matches the
+installed revision; otherwise use the installed source and PHPDoc. The skill needs no private maintainer tools. Finish
+with [package and runtime checks](testing.md#worker-compatibility-checks).
 
 ## Example prompts
 

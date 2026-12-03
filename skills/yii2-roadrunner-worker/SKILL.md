@@ -12,26 +12,19 @@ package revisions and Composer requirements before copying examples. The adapter
 
 ## Read the relevant contract
 
-In a root package checkout, use `composer show --self --format=json` for metadata. For installed dependencies, resolve
-the real path and read the configured vendor directory's `composer/installed.php` (`versions[<package>]`):
-`install_path`, `pretty_version` and Composer's selected `reference`. Do not blindly prefer `source.reference` over
-`dist.reference`. For any live package checkout, including a symlinked path install, inspect its current `HEAD` and
-files even when clean; report metadata mismatches and let the actual files govern. Uncommitted changes have no matching
-SHA. Otherwise use the selected reference or a verified matching tag only after establishing its source provenance.
-Compare `composer.lock`; it may differ from the inspected installation. Identify a lock-only state when no package files
-are installed, and resolve dependencies separately. Use hosted pages, catalogs or snapshots only when their source
-revision matches.
+Resolve RoadRunner and PSR Bridge independently from the code in use. For a live checkout or path install, use its
+current files and Git state. Otherwise use Composer's installed path and verified reference, not the lockfile or a
+branch alias alone. Use docs for that revision; if no match is available, use the local source, PHPDoc and changelog.
 
-Resolve the bridge separately. Prefer matching supplied or checkout guides. If an archive excludes `docs/`, read these
-files at the resolved reference in <https://github.com/yii2-extensions/road-runner>:
+Prefer matching supplied or checkout guides. If an archive excludes `docs/`, read these files at the resolved reference
+in <https://github.com/yii2-extensions/road-runner>:
 
 - `docs/installation.md`: package and binary setup.
 - `docs/configuration.md`: worker factories, sessions, and response lifecycle.
 - `docs/testing.md`: package checks and server smoke tests.
-- `UPGRADE.md`: consumer migration actions.
 
-If guides are unavailable or offline, inspect local source/PHPDoc and the changelog, and report the gap. Check the
-RoadRunner binary version separately; it is not the Composer adapter version.
+Check the RoadRunner binary version separately from the Composer adapter. Before upgrading, read the installation guide
+and `UPGRADE.md` from the target adapter revision, not the version currently installed.
 
 Read the bridge's source or corresponding guide for exact request, cookie, upload, and stream behavior. Avoid
 substituting another runtime's APIs or loading unrelated guides.
@@ -47,7 +40,8 @@ Reuse the application across requests and let the bridge recreate request-sensit
 error handler, session, and user instances out of `persistentComponents`. Preserve cookie validation, configure its
 secret key, and disable native PHP session cookie output before sessions open. `useSession=false` allows lazy opening;
 the bridge still selects or clears the current visitor's session ID on each request. Use bridge `http\UploadedFile` for
-model uploads and validate files before saving to server-controlled paths.
+model uploads and validate files before saving to server-controlled paths. For form parsing and multipart behavior,
+consult the matching configuration guide before changing the bridge or enabling `raw_body`.
 
 ## Preserve delivery and recycling
 
@@ -81,14 +75,17 @@ These look like bugs and are package contracts; do not "fix" them in the runner 
   after the shutdown handshake if `respond()` returns. If emitting the closing frame also throws, the runner skips the
   handshake and keeps that transport failure in the read exception's chain. In either case, a finalization failure on
   the same attempt becomes primary with the read failure as its previous exception. A failure before any chunk escapes
-  `respond()` and is reported through `error()`.
+  `respond()` and is reported through `error()`. Buffered emission also reports a read failure instead of silently
+  responding with an empty body.
 - The worker error text is `['<class>'] '<message>' in '<file>:<line>'`, a `Stack trace:` line and the quoted trace.
   Keep that format; it is the adapter's diagnostic contract.
 - The bridge's `handle()` renders action exceptions as error responses, so `error()` is reserved for failures that
   escape `handle()` or `respond()`.
 
-`ResponseBody` is the stream decorator the runner wraps around each response body; it delegates every `StreamInterface`
-call and only records `read()` and `eof()` failures. Applications do not construct it.
+`ResponseBody` is the stream decorator the runner wraps around each response body. It delegates stream operations and
+retains failures from `read()`, `eof()`, `getContents()` and string conversion. String conversion rewinds only seekable
+streams and reads their contents without delegating to the wrapped stream's string conversion, which can conceal a
+failure. Applications do not construct it.
 
 ## Verify the result
 
