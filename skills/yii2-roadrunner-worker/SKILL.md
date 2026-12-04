@@ -35,8 +35,9 @@ Supply a PSR-7/PSR-17 implementation. Register response, server-request, stream,
 bridge application's container configuration. Register `Spiral\RoadRunner\Http\PSR7WorkerInterface` with `PSR7Worker`,
 passing `Worker::create()` and the server-request, stream, and uploaded-file factories in that order. The runner
 resolves the worker when `run()` starts; the bridge configures the container during construction. Create the worker in a
-container closure, not while the configuration file loads: `Worker::create()` redirects later output to `STDERR` for any
-process that loads the file.
+container closure, not while the configuration file loads: `Worker::create()` sends later buffered output such as `echo`
+to `STDERR` for any process that loads the file. Before `run()` resolves it, and for direct writes such as
+`fwrite(STDOUT, ...)` at any time, nothing is redirected: keep them off standard output.
 
 Reuse the application across requests and let the bridge recreate request-sensitive components. Keep request, response,
 error handler, session, and user instances out of `persistentComponents`. Preserve cookie validation, configure its

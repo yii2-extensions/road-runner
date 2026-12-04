@@ -56,8 +56,10 @@ before starting the entry point. See the
 
 ### Basic Usage
 
-Create your RoadRunner entry point: `public/index.php` in the Yii 22 application template, `web/index.php` in Yii 2.0.
-The examples use `web/`; adjust the paths to your document root.
+Create your RoadRunner entry point. It replaces the classic entry script: `public/index.php` in the Yii 22 application
+template, `web/index.php` in Yii 2.0. To keep serving the application through a classic SAPI as well, leave that script
+in place, save the worker as a separate file such as `worker.php`, and point `server.command` at it. The examples use
+`web/`; adjust `server.command` and `static.dir` to your document root.
 
 ```php
 <?php

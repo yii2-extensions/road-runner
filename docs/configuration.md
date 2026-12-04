@@ -42,8 +42,12 @@ Merge these definitions with any existing application services. The application 
 construction; the runner resolves `PSR7WorkerInterface` once when `run()` starts.
 
 Create the worker inside the closure, not while the configuration file is loaded. `Worker::create()` attaches to the
-process pipes and redirects later output to `STDERR`, so a test suite or another entry point that loads the same file
-would lose its standard output if the worker were created there.
+process pipes and installs an output buffer that sends later buffered output, such as `echo`, to `STDERR`, so a test
+suite or another entry point that loads the same file would lose its standard output if the worker were created there.
+
+The buffer exists only after `run()` resolves the worker, and it never covers direct writes such as
+`fwrite(STDOUT, ...)`. Standard output is the RoadRunner protocol channel: send startup diagnostics and any direct write
+to `STDERR`.
 
 ### Constructor parameters
 
