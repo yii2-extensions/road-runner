@@ -34,7 +34,7 @@ final class RoadRunner
      * Reports failures through `error()` only while the response has not been emitted. Finalization runs once in
      * `finally`, passing `false` when processing or emission fails. Memory is checked after either outcome.
      *
-     * Recycling declines the next dispatch before handling it, allowing RoadRunner to retry it in a fresh worker.
+     * Recycling declines every later dispatch before handling it, allowing RoadRunner to retry each in a fresh worker.
      * Streaming read and finalization failures propagate after this handshake without a second request outcome;
      * any transport failure during shutdown is retained as the previous exception. A further emission failure
      * while closing an already-failed stream propagates immediately after finalization without another outcome.

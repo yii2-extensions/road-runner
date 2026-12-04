@@ -88,9 +88,9 @@ worker shuts down, then propagates without reporting a second request outcome. I
 remains available through `getPrevious()`.
 
 After success or a reported request failure, `clean()` checks whether allocated memory reached 90% of the configured
-threshold. When recycling is needed, the runner declines the next pending dispatch with `stop()` before application
-handling, so RoadRunner can retry it in a fresh worker. The loop then waits for RoadRunner's stop command. `clean()` is
-a memory check, not a general test of request isolation.
+threshold or cleanup failed in an earlier `finalize()` call. When recycling is needed, the runner declines every later
+dispatch with `stop()` before application handling, so RoadRunner can retry each one in a fresh worker, and keeps
+receiving until RoadRunner sends its stop command. `clean()` is not a general test of request isolation.
 
 Keep response streams open until `respond()` finishes. For large seekable downloads, configure `PSR7Worker::$chunkSize`
 instead of casting the entire response body to a string. Keep the default buffered output for non-seekable bodies such
@@ -167,6 +167,14 @@ To keep `r=` routes instead, set the script URL explicitly so Yii builds links a
 ```php
 $config['components']['request']['scriptUrl'] = '/index.php';
 ```
+
+### `Yii::$app->end()` and Pjax
+
+`Yii::$app->end()`, which core `yii\widgets\Pjax` calls on a Pjax request, requires PSR Bridge `0.5.1` or later: the
+bridge then returns the selected response from `handle()` and the worker keeps running. With `0.5.0` the call sends the
+response to standard output and exits, so RoadRunner reports a protocol error, replaces the worker and answers with a
+`500` status. A direct `Response::send()` call writes to standard output with any bridge version; do not call it in a
+worker.
 
 ## Stateless application settings
 

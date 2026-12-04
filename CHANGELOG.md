@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: constrain `httpsoft/http-message` to `^1.1` in the install command so development stability does not select `dev-master`.
 - docs: start the server with `./rr serve -p` in the guides so `./rr stop` finds the `.pid` file it requires.
 - docs: create the worker lazily in the container examples and trim the `README.md` entry point and `.rr.yaml` to an HTTP worker.
+- docs: correct the recycling wording and document that `Yii::$app->end()` and Pjax require PSR Bridge `0.5.1` in a worker.
 
 ## 0.4.1 October 23, 2026
 

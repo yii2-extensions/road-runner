@@ -27,8 +27,9 @@ exit((new RoadRunner($app))->run());
 ```
 
 `clean()` triggers recycling at 90% of the configured threshold; without `setMemoryLimit()`, the bridge reads PHP's
-`memory_limit`. When recycling is needed, the runner declines the next pending dispatch before application handling, so
-RoadRunner retries it in a fresh worker. RoadRunner's `max_worker_memory` pool setting is a separate supervisor limit.
+`memory_limit`. When recycling is needed, the runner declines every later dispatch before application handling, so
+RoadRunner retries each one in a fresh worker. RoadRunner's `max_worker_memory` pool setting is a separate supervisor
+limit.
 
 ## Sessions and persistent components
 
