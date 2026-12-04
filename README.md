@@ -56,7 +56,8 @@ before starting the entry point. See the
 
 ### Basic Usage
 
-Create your RoadRunner entry point (`web/index.php`)
+Create your RoadRunner entry point: `public/index.php` in the Yii 22 application template, `web/index.php` in Yii 2.0.
+The examples use `web/`; adjust the paths to your document root.
 
 ```php
 <?php
@@ -73,6 +74,7 @@ defined('YII_DEBUG') or define('YII_DEBUG', false);
 // production default (change to 'dev' for development)
 defined('YII_ENV') or define('YII_ENV', 'prod');
 
+// required with Yii 2.0; Yii 22 autoloads the `Yii` class.
 require __DIR__ . '/../vendor/yiisoft/yii2/Yii.php';
 
 $config = require dirname(__DIR__) . '/config/web.php';
@@ -94,10 +96,8 @@ server:
     command: "php web/index.php"
     relay: pipes
 http:
-    address: "0.0.0.0:8080"
-    headers:
-        response:
-            "Cache-Control": "no-cache"
+    # loopback for local development; set the address your deployment needs.
+    address: "127.0.0.1:8080"
 
     middleware:
         - static # serve files first
@@ -112,19 +112,6 @@ http:
         num_workers: 1
         supervisor:
             max_worker_memory: 100
-jobs:
-    pool:
-        num_workers: 2
-        max_worker_memory: 100
-    consume: {}
-
-kv:
-    local:
-        driver: memory
-        config:
-            interval: 60
-metrics:
-    address: "127.0.0.1:2112"
 ```
 
 ### Start the server
