@@ -144,6 +144,25 @@ To keep a wider context, add every sensitive key to `maskVars` together with its
 `_SERVER.DB_PASSWORD`. Starting the server with only the environment variables the application needs reduces what a
 worker can expose.
 
+### URLs without an entry script
+
+A RoadRunner worker receives no `SCRIPT_NAME`, so the bridge reports an empty script URL. With pretty URLs disabled, Yii
+then creates query-only links such as `?r=site/index` and an empty home URL: links resolve against the current path, and
+`goHome()` and `goBack()` without a stored return URL redirect to the current URL.
+
+Enable pretty URLs without the script name, as the `web.php` sample below does:
+
+```php
+$config['components']['urlManager']['enablePrettyUrl'] = true;
+$config['components']['urlManager']['showScriptName'] = false;
+```
+
+To keep `r=` routes instead, set the script URL explicitly so Yii builds links and the home URL from it:
+
+```php
+$config['components']['request']['scriptUrl'] = '/index.php';
+```
+
 ## Stateless application settings
 
 ### Configuration structure
