@@ -22,18 +22,15 @@ use Psr\Http\Message\{
 };
 use Spiral\RoadRunner\Http\{PSR7Worker, PSR7WorkerInterface};
 use Spiral\RoadRunner\Worker;
-use yii\di\Instance;
+use yii\di\Container;
 
 $config['container']['definitions'] = [
-    PSR7WorkerInterface::class => [
-        'class' => PSR7Worker::class,
-        '__construct()' => [
-            Worker::create(),
-            Instance::of(ServerRequestFactoryInterface::class),
-            Instance::of(StreamFactoryInterface::class),
-            Instance::of(UploadedFileFactoryInterface::class),
-        ],
-    ],
+    PSR7WorkerInterface::class => static fn(Container $container): PSR7Worker => new PSR7Worker(
+        Worker::create(),
+        $container->get(ServerRequestFactoryInterface::class),
+        $container->get(StreamFactoryInterface::class),
+        $container->get(UploadedFileFactoryInterface::class),
+    ),
     ResponseFactoryInterface::class => ResponseFactory::class,
     ServerRequestFactoryInterface::class => ServerRequestFactory::class,
     StreamFactoryInterface::class => StreamFactory::class,
@@ -43,6 +40,14 @@ $config['container']['definitions'] = [
 
 Merge these definitions with any existing application services. The application configures the container during
 construction; the runner resolves `PSR7WorkerInterface` once when `run()` starts.
+
+Create the worker inside the closure, not while the configuration file is loaded. `Worker::create()` attaches to the
+process pipes and installs an output buffer that sends later buffered output, such as `echo`, to `STDERR`, so a test
+suite or another entry point that loads the same file would lose its standard output if the worker were created there.
+
+The buffer exists only after `run()` resolves the worker, and it never covers direct writes such as
+`fwrite(STDOUT, ...)`. Standard output is the RoadRunner protocol channel: send startup diagnostics and any direct write
+to `STDERR`.
 
 ### Constructor parameters
 
@@ -385,7 +390,7 @@ use Psr\Http\Message\{
 use Spiral\RoadRunner\Http\{PSR7Worker, PSR7WorkerInterface};
 use Spiral\RoadRunner\Worker;
 use yii\caching\FileCache;
-use yii\di\Instance;
+use yii\di\Container;
 use yii\gii\Module;
 use yii\symfonymailer\Mailer;
 
@@ -447,15 +452,12 @@ $config = [
     ],
     'container' => [
         'definitions' => [
-            PSR7WorkerInterface::class => [
-                'class' => PSR7Worker::class,
-                '__construct()' => [
-                    Worker::create(),
-                    Instance::of(ServerRequestFactoryInterface::class),
-                    Instance::of(StreamFactoryInterface::class),
-                    Instance::of(UploadedFileFactoryInterface::class),
-                ],
-            ],
+            PSR7WorkerInterface::class => static fn(Container $container): PSR7Worker => new PSR7Worker(
+                Worker::create(),
+                $container->get(ServerRequestFactoryInterface::class),
+                $container->get(StreamFactoryInterface::class),
+                $container->get(UploadedFileFactoryInterface::class),
+            ),
             ResponseFactoryInterface::class => ResponseFactory::class,
             ServerRequestFactoryInterface::class => ServerRequestFactory::class,
             StreamFactoryInterface::class => StreamFactory::class,
