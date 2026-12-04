@@ -5,8 +5,8 @@
 - Read `composer.json`, `src/RoadRunner.php`, and the installed PSR Bridge lifecycle before changing integration code.
 - Keep `handle()` -> RoadRunner emission -> exactly one `finalize(success)` per attempt. Finalization errors must
   propagate after the shutdown handshake without a second response or worker error report. Preserve shutdown errors as
-  the previous exception. Check memory after success and reported failures; decline the next pending dispatch before
-  application handling when recycling.
+  the previous exception. Check memory after success and reported failures; when recycling, decline every pending
+  dispatch before application handling until `waitRequest()` returns `null`.
 - Preserve request isolation in the bridge; never retain request, response, error handler, session, or user instances.
 - Run the package tests and applicable static/style checks. Distinguish mocked transport coverage from a real RoadRunner
   smoke test; report unavailable runtime checks.
