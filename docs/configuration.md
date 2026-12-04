@@ -122,6 +122,29 @@ off session support, CSRF protection, or cookie validation. Keep `request`, `res
 Use the bridge's `http\UploadedFile` for model uploads. Upload state resets before each request. Validate uploaded
 content and choose storage names in application code.
 
+### Log context and environment variables
+
+Yii log targets append the variables listed in `logVars` to each exported batch of messages; the default includes
+`$_SERVER`. In a RoadRunner worker `$_SERVER` holds the request values and the environment the worker inherited from
+`rr serve`, so every logged error writes that environment, including credentials passed through it, to the log target.
+The default `maskVars` hides only `HTTP_AUTHORIZATION`, `PHP_AUTH_USER` and `PHP_AUTH_PW`.
+
+Limit the context on every log target to the values needed for diagnosis, or set `logVars` to `[]` to log none:
+
+```php
+$config['components']['log']['targets'] = [
+    [
+        'class' => FileTarget::class,
+        'levels' => ['error', 'warning'],
+        'logVars' => ['_SERVER.REQUEST_METHOD', '_SERVER.REQUEST_URI', '_SERVER.HTTP_USER_AGENT'],
+    ],
+];
+```
+
+To keep a wider context, add every sensitive key to `maskVars` together with its defaults, for example
+`_SERVER.DB_PASSWORD`. Starting the server with only the environment variables the application needs reduces what a
+worker can expose.
+
 ## Stateless application settings
 
 ### Configuration structure
@@ -394,6 +417,8 @@ $config = [
                 [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
+                    // the default context logs `$_SERVER`, which includes the worker environment.
+                    'logVars' => ['_SERVER.REQUEST_METHOD', '_SERVER.REQUEST_URI', '_SERVER.HTTP_USER_AGENT'],
                 ],
             ],
         ],

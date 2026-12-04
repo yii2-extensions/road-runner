@@ -43,6 +43,10 @@ the bridge still selects or clears the current visitor's session ID on each requ
 model uploads and validate files before saving to server-controlled paths. For form parsing and multipart behavior,
 consult the matching configuration guide before changing the bridge or enabling `raw_body`.
 
+Restrict `logVars` on every log target. In a worker `$_SERVER` also holds the environment inherited from `rr serve`, and
+Yii's default log context writes it, credentials included, with each logged error; the default `maskVars` does not cover
+it.
+
 ## Preserve delivery and recycling
 
 `RoadRunner::run()` owns `handle(request)` -> `respond(response)` -> `finalize(success)`. Do not wrap it in another
