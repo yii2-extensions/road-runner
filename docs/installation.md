@@ -13,7 +13,7 @@
 The examples use HttpSoft. Reuse an existing compatible message implementation if the application already has one.
 
 ```bash
-composer require yii2-extensions/road-runner:^0.5 httpsoft/http-message
+composer require yii2-extensions/road-runner:^0.5 httpsoft/http-message:^1.1
 ```
 
 Keep Composer's advisory blocking enabled. Review the resolved dependencies, retain `composer.lock`, and run
