@@ -46,7 +46,7 @@ Explore the ready-to-run Yii2 + RoadRunner application template.
 ## Installation
 
 ```bash
-composer require yii2-extensions/road-runner:^0.5 httpsoft/http-message
+composer require yii2-extensions/road-runner:^0.5 httpsoft/http-message:^1.1
 ```
 
 Register the
