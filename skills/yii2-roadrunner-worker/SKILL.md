@@ -47,6 +47,9 @@ Restrict `logVars` on every log target. In a worker `$_SERVER` also holds the en
 Yii's default log context writes it, credentials included, with each logged error; the default `maskVars` does not cover
 it.
 
+The worker has no `SCRIPT_NAME`, so the bridge's script URL is empty. Enable pretty URLs with `showScriptName` off, or
+set `request.scriptUrl`; otherwise the home URL is empty and `goHome()` redirects to the current URL.
+
 ## Preserve delivery and recycling
 
 `RoadRunner::run()` owns `handle(request)` -> `respond(response)` -> `finalize(success)`. Do not wrap it in another
