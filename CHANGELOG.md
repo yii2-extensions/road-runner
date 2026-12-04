@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ci: update workflows to `yii2-framework/actions` `v2.0.6` pinned to its release commit.
 - build!: require RoadRunner `3.3.2` and PSR Bridge `0.5`, and report response body read failures when chunking is disabled.
 - docs: warn that the default log context writes the worker environment to log targets and show how to restrict `logVars`.
+- docs: replace the retired `yii2-extensions/worker-debug` module with `yii2-extensions/debug` in the debugging examples.
 
 ## 0.4.1 October 23, 2026
 

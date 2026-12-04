@@ -369,7 +369,6 @@ use yii\caching\FileCache;
 use yii\di\Instance;
 use yii\gii\Module;
 use yii\symfonymailer\Mailer;
-use yii2\extensions\debug\WorkerDebugModule;
 
 
 /** @var array<string,mixed> $params */
@@ -451,7 +450,8 @@ if (YII_ENV_DEV) {
     // configuration adjustments for 'dev' environment
     $config['bootstrap'][] = 'debug';
     $config['modules']['debug'] = [
-        'class' => WorkerDebugModule::class,
+        // `yii2-extensions/debug`, which requires Yii 22.
+        'class' => \yii\debug\Module::class,
         // uncomment the following to add your IP if you are not connecting from localhost.
         //'allowedIPs' => ['127.0.0.1', '::1'],
     ];
