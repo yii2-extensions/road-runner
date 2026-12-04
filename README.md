@@ -145,10 +145,11 @@ vendor/bin/rr get-binary --filter=3.3.2 --no-config
 
 ### Development & Debugging
 
-For enhanced debugging capabilities and proper time display in RoadRunner, install the worker debug extension.
+For enhanced debugging capabilities and proper time display in RoadRunner, install the debug extension. It requires
+Yii 22.
 
 ```bash
-composer require --dev yii2-extensions/worker-debug:^0.1
+composer require --dev yii2-extensions/debug:^0.2
 ```
 
 Add the following to your development configuration (`config/web.php`):
@@ -158,13 +159,13 @@ Add the following to your development configuration (`config/web.php`):
 
 declare(strict_types=1);
 
-use yii2\extensions\debug\WorkerDebugModule;
+use yii\debug\Module;
 
 if (YII_ENV_DEV) {
     // configuration adjustments for 'dev' environment
     $config['bootstrap'][] = 'debug';
     $config['modules']['debug'] = [
-        'class' => WorkerDebugModule::class,
+        'class' => Module::class,
         // uncomment the following to add your IP if you are not connecting from localhost.
         //'allowedIPs' => ['127.0.0.1', '::1'],
     ];
