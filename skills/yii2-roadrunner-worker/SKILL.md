@@ -61,10 +61,10 @@ error report. A shutdown failure stays in the propagated exception's previous ch
 reported failures.
 
 Keep streams alive until emission finishes; use the PSR worker's `chunkSize` when streaming large bodies. A `clean()`
-result of `true` means allocated memory reached 90% of the limit (`setMemoryLimit()` or PHP `memory_limit`). Mark the
-worker for recycling, then decline each pending dispatch with `stop()` before application handling so RoadRunner can
-retry it in another worker. Continue receiving until `waitRequest()` returns `null`. Keep worker stdout free of
-application output that could corrupt the transport protocol.
+result of `true` means allocated memory reached 90% of the limit (`setMemoryLimit()` or PHP `memory_limit`) or cleanup
+failed in an earlier `finalize()` call. Mark the worker for recycling, then decline each pending dispatch with `stop()`
+before application handling so RoadRunner can retry it in another worker. Continue receiving until `waitRequest()`
+returns `null`. Keep worker stdout free of application output that could corrupt the transport protocol.
 
 ## Intended behavior
 

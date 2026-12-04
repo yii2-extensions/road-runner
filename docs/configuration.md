@@ -129,17 +129,16 @@ Yii log targets append the variables listed in `logVars` to each exported batch 
 `rr serve`, so every logged error writes that environment, including credentials passed through it, to the log target.
 The default `maskVars` hides only `HTTP_AUTHORIZATION`, `PHP_AUTH_USER` and `PHP_AUTH_PW`.
 
-Limit the context on every log target to the values needed for diagnosis, or set `logVars` to `[]` to log none:
+Limit the context on every log target to the values needed for diagnosis, or set `logVars` to `[]` to log none. Set it
+on each configured target, keeping the existing targets and their level filters:
 
 ```php
-$config['components']['log']['targets'] = [
-    [
-        'class' => FileTarget::class,
-        'levels' => ['error', 'warning'],
-        'logVars' => ['_SERVER.REQUEST_METHOD', '_SERVER.REQUEST_URI', '_SERVER.HTTP_USER_AGENT'],
-    ],
-];
+foreach ($config['components']['log']['targets'] as $name => $target) {
+    $config['components']['log']['targets'][$name]['logVars'] = ['_SERVER.REQUEST_METHOD', '_SERVER.HTTP_USER_AGENT'];
+}
 ```
+
+`_SERVER.REQUEST_URI` includes the query string, so add it only when request URLs carry no tokens or other secrets.
 
 To keep a wider context, add every sensitive key to `maskVars` together with its defaults, for example
 `_SERVER.DB_PASSWORD`. Starting the server with only the environment variables the application needs reduces what a
@@ -418,7 +417,7 @@ $config = [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
                     // the default context logs `$_SERVER`, which includes the worker environment.
-                    'logVars' => ['_SERVER.REQUEST_METHOD', '_SERVER.REQUEST_URI', '_SERVER.HTTP_USER_AGENT'],
+                    'logVars' => ['_SERVER.REQUEST_METHOD', '_SERVER.HTTP_USER_AGENT'],
                 ],
             ],
         ],
