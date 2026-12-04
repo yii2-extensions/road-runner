@@ -29,7 +29,6 @@ jobs:
       extensions: mbstring, sockets, sodium
       ignore-platform-reqs-php-version: "[8.6]"
       php-ini-values: date.timezone=UTC, memory_limit=-1
-      php-version: "[8.3]"
       phpstan: true
     secrets:
       STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
