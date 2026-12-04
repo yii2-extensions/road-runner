@@ -29,10 +29,12 @@ From the application root, obtain a binary compatible with the installed RoadRun
 ```bash
 vendor/bin/rr get-binary --filter=3.3.2 --no-config
 ./rr --version
-./rr serve
+./rr serve -p
 ```
 
-Use the binary's version output to verify the selected version. The Composer packages alone do not start the server.
+Use the binary's version output to verify the selected version. The Composer packages alone do not start the server. The
+`-p` option writes a `.pid` file in the working directory; `./rr stop` reads it and fails when the server was started
+without it, in which case stop the server with an interrupt signal such as Ctrl+C. Keep `.pid` out of version control.
 Keep PHP output on the worker's protocol channel free of `echo`, debug dumps, and accidental output.
 
 [Back to documentation](../README.md#documentation)

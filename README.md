@@ -134,8 +134,8 @@ metrics:
 vendor/bin/rr get-binary --filter=3.3.2 --no-config
 ./rr --version
 
-# start the server
-./rr serve
+# start the server; `-p` writes the `.pid` file that `./rr stop` needs
+./rr serve -p
 ```
 
 > [!IMPORTANT]

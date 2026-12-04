@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: replace the retired `yii2-extensions/worker-debug` module with `yii2-extensions/debug` in the debugging examples.
 - docs: explain that workers have no script URL and require pretty URLs or `request.scriptUrl` for links and the home URL.
 - docs: constrain `httpsoft/http-message` to `^1.1` in the install command so development stability does not select `dev-master`.
+- docs: start the server with `./rr serve -p` in the guides so `./rr stop` finds the `.pid` file it requires.
 
 ## 0.4.1 October 23, 2026
 
