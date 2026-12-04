@@ -56,11 +56,13 @@ set `request.scriptUrl`; otherwise the home URL is empty and `goHome()` redirect
 ## Preserve delivery and recycling
 
 `RoadRunner::run()` owns `handle(request)` -> `respond(response)` -> `finalize(success)`. Do not wrap it in another
-finalizer or invoke Yii response `send()`. Finalization runs once in `finally`, with success set only after `respond()`
-returns without a retained stream failure. Failures that escape `handle()` or `respond()` go to the worker's `error()`
-unless `respond()` throws a different exception while a stream read failure is already retained. In that case, the
-runner calls `finalize(false)` and exits without reporting an error or performing the shutdown handshake. The retained
-read failure propagates unless finalization also fails, in which case the finalization error is primary.
+finalizer or invoke Yii response `send()`. `Yii::$app->end()`, which core Pjax calls, returns its response through
+`handle()` from PSR Bridge `0.5.1`; with `0.5.0` it writes to standard output and exits the worker. Finalization runs
+once in `finally`, with success set only after `respond()` returns without a retained stream failure. Failures that
+escape `handle()` or `respond()` go to the worker's `error()` unless `respond()` throws a different exception while a
+stream read failure is already retained. In that case, the runner calls `finalize(false)` and exits without reporting an
+error or performing the shutdown handshake. The retained read failure propagates unless finalization also fails, in
+which case the finalization error is primary.
 
 On the normal recycling path, finalization errors propagate after the shutdown handshake without a second response or
 error report. A shutdown failure stays in the propagated exception's previous chain. Memory is checked after success and
