@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.5.1 Under development
 
-## 0.5.0 December 4, 2026
+## 0.5.0 December 04, 2026
 
 - docs: align `README.md` badges and Security section with the standard, add skill prompts, contracts and Codex metadata, and add Scorecard.
 - ci: update workflows to `yii2-framework/actions` `v2.0.6` pinned to its release commit.
@@ -63,28 +63,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(svg): adjust viewBox dimensions for mobile and desktop SVGs for improved layout.
 - feat(dev): add `php-forge/coding-standard` to development dependencies for code quality checks and add support for `PHP 8.5`.
 
-## 0.1.0 October 8, 2025
+## 0.1.0 October 08, 2025
 
-- feat: introduce `RoadRunner` implementation with tests.
-- docs: update `README.md` and documentation for `RoadRunner` integration, including installation, configuration, and usage details; remove `examples.md`.
-- refactor: improve dependency management and error handling in `composer.json` and `RoadRunner`.
-- fix(tests): correct the type hint for the `statelessApplication` method parameter in `TestCase`.
-- fix: correct casing in directory names and update `PHPStan` type hints for configuration files.
-- fix(tests): update `TestCase` configuration for request handling and remove unused parameters.
-- build(deps): update `spiral/roadrunner` requirement from `^2024.3.0` to `^2025.1.2`.
-- docs: update project structure and documentation for clearer application setup.
-- docs(readme): update RoadRunner configuration in `README.md` for improved server setup and performance tuning.
-- docs(installation): update `RoadRunner` version to `2025.1.2` and adjust project structure example.
-- fix(readme): correct development environment settings for `YII_DEBUG` and `YII_ENV`.
-- fix(readme): correct configuration file path for `RoadRunner` setup.
-- docs: update installation instructions for `RoadRunner` and add `PSR-7` and `PSR-17` message factories.
-- fix(composer): correct branch alias for development version to `0.1.x-dev`.
-- docs: add development and debugging instructions for `RoadRunner` integration.
-- ci: update workflow actions to use `v1` stable version instead of `main` and update `LICENSE.md`.
-- docs: add server start instructions and enhance file upload handling in `README.md`.
-- docs: clarify application availability in `README.md` after server start instructions.
-- docs: update badge styles and reorganize sections in `README.md`.
-- docs: add development status badge and update environment variables in `README.md`.
-- docs: add mutation testing badge to `README.md`.
-- docs: add demo section to `README.md` with a link to the live application template.
-- build(deps): bump `php-forge/actions` from `1` to `2`.
+- feat: initial development release.
