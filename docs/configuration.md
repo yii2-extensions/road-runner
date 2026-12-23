@@ -115,14 +115,12 @@ example, after configuring the request key:
 ```php
 $config['components']['session']['useCookies'] = false;
 $config['components']['session']['useStrictMode'] = true;
-$config['useSession'] = false; // optional: open sessions lazily in application code
 $config['persistentComponents'] = ['db', 'cache'];
 ```
 
-`useSession=false` skips eager opening around bootstrap. The bridge still closes a previous active session and
-synchronizes the current validated cookie ID, or clears it when missing, malformed, or tampered with. It does not turn
-off session support, CSRF protection, or cookie validation. Keep `request`, `response`, `errorHandler`, `session`, and
-`user` out of `persistentComponents`.
+The bridge opens no session by itself; the application does when it first uses it. On every request the bridge closes a
+previous active session and synchronizes the current validated cookie ID, or clears it when missing, malformed, or
+tampered with. Keep `request`, `response`, `errorHandler`, `session`, and `user` out of `persistentComponents`.
 
 Use the bridge's `http\UploadedFile` for model uploads. Upload state resets before each request. Validate uploaded
 content and choose storage names in application code.
@@ -170,11 +168,24 @@ $config['components']['request']['scriptUrl'] = '/index.php';
 
 ### `Yii::$app->end()` and Pjax
 
-`Yii::$app->end()`, which core `yii\widgets\Pjax` calls on a Pjax request, requires PSR Bridge `0.5.1` or later: the
-bridge then returns the selected response from `handle()` and the worker keeps running. With `0.5.0` the call sends the
-response to standard output and exits, so RoadRunner reports a protocol error, replaces the worker and answers with a
-`500` status. A direct `Response::send()` call writes to standard output with any bridge version; do not call it in a
-worker.
+`Yii::$app->end()`, which core `yii\widgets\Pjax` calls on a Pjax request, returns the selected response from `handle()`
+and the worker keeps running. A direct `Response::send()` call writes to standard output; do not call it in a worker.
+
+### RBAC cache with several workers
+
+`yii\rbac\DbManager` can serve stale roles and permissions from its cache when several workers read and change RBAC data
+at the same time. Use the manager of PSR Bridge, which keeps the same tables and API, and keep `authManager` out of
+`persistentComponents`:
+
+```php
+$config['components']['authManager'] = [
+    'class' => \yii2\extensions\psrbridge\rbac\DbManager::class,
+    'cache' => 'cache',
+];
+```
+
+See the
+[PSR Bridge configuration guide](https://github.com/yii2-extensions/psr-bridge/blob/main/docs/configuration.md#rbac-cache-with-several-workers).
 
 ## Stateless application settings
 

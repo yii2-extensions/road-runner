@@ -36,7 +36,6 @@ limit.
 ```php
 $config['components']['session']['useCookies'] = false;
 $config['components']['session']['useStrictMode'] = true;
-$config['useSession'] = false; // optional: open sessions lazily in application code
 $config['persistentComponents'] = ['db', 'cache'];
 ```
 

@@ -33,8 +33,8 @@
         "spiral/roadrunner-cli": "^3.0",
         "spiral/roadrunner-http": "^v4.1",
         "spiral/roadrunner-worker": "^3.6",
-        "yii2-extensions/psr-bridge": "^0.5",
-        "yiisoft/yii2": "~2.0.55 || ^22.0@dev"
+        "yii2-extensions/psr-bridge": "^0.6",
+        "yiisoft/yii2": "~2.0.56 || ^22.0@dev"
     },
     "require-dev": {
         "infection/infection": "^0.35",
@@ -44,7 +44,7 @@
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan-strict-rules": "^2.0.3",
         "phpunit/phpunit": "^12.5",
-        "yii2-extensions/phpstan": "^0.6"
+        "yii2-extensions/phpstan": "^0.7"
     },
     "autoload": {
         "psr-4": {

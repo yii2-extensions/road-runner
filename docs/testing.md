@@ -140,7 +140,7 @@ composer static -- --memory-limit=512M
 Run the package suite with each supported Yii line in an isolated checkout, keeping PHP 8.3 or higher:
 
 ```bash
-composer require yiisoft/yii2:2.0.55 --with-all-dependencies
+composer require yiisoft/yii2:2.0.56 --with-all-dependencies
 composer tests
 composer require yiisoft/yii2:22.0.x-dev --with-all-dependencies
 composer tests

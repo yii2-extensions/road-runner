@@ -8,7 +8,7 @@ license: BSD-3-Clause
 
 Use `yii2\extensions\roadrunner\RoadRunner` with `yii2\extensions\psrbridge\http\Application`. Check the installed
 package revisions and Composer requirements before copying examples. The adapter requires PHP 8.3+, Yii
-`~2.0.55 || ^22.0@dev`, and PSR Bridge's `finalize()` lifecycle.
+`~2.0.56 || ^22.0@dev`, and PSR Bridge's `finalize()` lifecycle.
 
 ## Read the relevant contract
 
@@ -41,10 +41,10 @@ to `STDERR` for any process that loads the file. Before `run()` resolves it, and
 
 Reuse the application across requests and let the bridge recreate request-sensitive components. Keep request, response,
 error handler, session, and user instances out of `persistentComponents`. Preserve cookie validation, configure its
-secret key, and disable native PHP session cookie output before sessions open. `useSession=false` allows lazy opening;
-the bridge still selects or clears the current visitor's session ID on each request. Use bridge `http\UploadedFile` for
-model uploads and validate files before saving to server-controlled paths. For form parsing and multipart behavior,
-consult the matching configuration guide before changing the bridge or enabling `raw_body`.
+secret key, and disable native PHP session cookie output before sessions open. Sessions open lazily, when the
+application first uses them; the bridge selects or clears the current visitor's session ID on each request. Use bridge
+`http\UploadedFile` for model uploads and validate files before saving to server-controlled paths. For form parsing and
+multipart behavior, consult the matching configuration guide before changing the bridge or enabling `raw_body`.
 
 Restrict `logVars` on every log target. In a worker `$_SERVER` also holds the environment inherited from `rr serve`, and
 Yii's default log context writes it, credentials included, with each logged error; the default `maskVars` does not cover
@@ -57,12 +57,11 @@ set `request.scriptUrl`; otherwise the home URL is empty and `goHome()` redirect
 
 `RoadRunner::run()` owns `handle(request)` -> `respond(response)` -> `finalize(success)`. Do not wrap it in another
 finalizer or invoke Yii response `send()`. `Yii::$app->end()`, which core Pjax calls, returns its response through
-`handle()` from PSR Bridge `0.5.1`; with `0.5.0` it writes to standard output and exits the worker. Finalization runs
-once in `finally`, with success set only after `respond()` returns without a retained stream failure. Failures that
-escape `handle()` or `respond()` go to the worker's `error()` unless `respond()` throws a different exception while a
-stream read failure is already retained. In that case, the runner calls `finalize(false)` and exits without reporting an
-error or performing the shutdown handshake. The retained read failure propagates unless finalization also fails, in
-which case the finalization error is primary.
+`handle()`. Finalization runs once in `finally`, with success set only after `respond()` returns without a retained
+stream failure. Failures that escape `handle()` or `respond()` go to the worker's `error()` unless `respond()` throws a
+different exception while a stream read failure is already retained. In that case, the runner calls `finalize(false)`
+and exits without reporting an error or performing the shutdown handshake. The retained read failure propagates unless
+finalization also fails, in which case the finalization error is primary.
 
 On the normal recycling path, finalization errors propagate after the shutdown handshake without a second response or
 error report. A shutdown failure stays in the propagated exception's previous chain. Memory is checked after success and

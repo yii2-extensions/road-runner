@@ -1,5 +1,14 @@
 # Upgrade Guide
 
+## 0.6.0
+
+- Update `yii2-extensions/psr-bridge` to `^0.6` together with this package and follow the
+  [PSR Bridge upgrade guide](https://github.com/yii2-extensions/psr-bridge/blob/main/UPGRADE.md#060). The worker needs
+  no change: it already attaches a PSR-7 request to every `handle()` call.
+- Remove `useSession` from the application config: PSR Bridge 0.6 no longer has it, and the session opens when the
+  application first uses it.
+- Upgrade Yii to `~2.0.56 || ^22.0@dev`.
+
 ## 0.5.0
 
 - If your application requires both `yii2-extensions/road-runner` and `yii2-extensions/psr-bridge` directly at `^0.4`,

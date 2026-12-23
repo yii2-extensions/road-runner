@@ -50,7 +50,6 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
      *
      * @phpstan-param array{
      *   id?: string,
-     *   useSession?: bool,
      *   basePath?: string,
      *   components?: array<string, array<string, mixed>>,
      *   container?: array{definitions?: array<string, mixed>},
