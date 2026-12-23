@@ -5,7 +5,7 @@
 - PHP 8.3 or higher with `sockets`, `filter`, and `mbstring` enabled.
 - Composer.
 - RoadRunner `^3.3.2` with HTTP support.
-- Yii `~2.0.55 || ^22.0@dev`. Check the selected framework's PHP requirements too.
+- Yii `~2.0.56 || ^22.0@dev`. Check the selected framework's PHP requirements too.
 - A PSR-7/PSR-17 implementation, such as HttpSoft, Nyholm, Guzzle PSR-7, or Laminas Diactoros.
 
 ## Install
@@ -13,7 +13,7 @@
 The examples use HttpSoft. Reuse an existing compatible message implementation if the application already has one.
 
 ```bash
-composer require yii2-extensions/road-runner:^0.5 httpsoft/http-message:^1.1
+composer require yii2-extensions/road-runner:^0.6 httpsoft/http-message:^1.1
 ```
 
 Keep Composer's advisory blocking enabled. Review the resolved dependencies, retain `composer.lock`, and run

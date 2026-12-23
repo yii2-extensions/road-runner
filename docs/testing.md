@@ -51,7 +51,11 @@ composer ecs
 
 Verify that runtime dependencies are correctly declared in `composer.json`.
 
+CI installs Composer Require Checker as a tool. Its recent releases need PHP 8.4 or later, so the package does not
+require it; install it once to run the check locally:
+
 ```bash
+composer global require maglnet/composer-require-checker
 composer check-dependencies
 ```
 
@@ -140,7 +144,7 @@ composer static -- --memory-limit=512M
 Run the package suite with each supported Yii line in an isolated checkout, keeping PHP 8.3 or higher:
 
 ```bash
-composer require yiisoft/yii2:2.0.55 --with-all-dependencies
+composer require yiisoft/yii2:2.0.56 --with-all-dependencies
 composer tests
 composer require yiisoft/yii2:22.0.x-dev --with-all-dependencies
 composer tests

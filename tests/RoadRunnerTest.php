@@ -813,7 +813,7 @@ final class RoadRunnerTest extends TestCase
             ->expects(self::never())
             ->method('error');
 
-        $app = $this->application(['useSession' => false], ProbeApplication::class);
+        $app = $this->application([], ProbeApplication::class);
 
         $app->setMemoryLimit(PHP_INT_MAX);
 
