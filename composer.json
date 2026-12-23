@@ -33,7 +33,7 @@
         "spiral/roadrunner-cli": "^3.0",
         "spiral/roadrunner-http": "^v4.1",
         "spiral/roadrunner-worker": "^3.6",
-        "yii2-extensions/psr-bridge": "^0.7",
+        "yii2-extensions/psr-bridge": "^0.7@dev",
         "yiisoft/yii2": "~2.0.56 || ^22.0@dev"
     },
     "require-dev": {
