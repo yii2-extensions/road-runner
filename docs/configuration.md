@@ -185,7 +185,7 @@ $config['components']['authManager'] = [
 ```
 
 See the
-[PSR Bridge configuration guide](https://github.com/yii2-extensions/psr-bridge/blob/main/docs/configuration.md#rbac-cache-with-several-workers).
+[PSR Bridge configuration guide](https://github.com/yii2-extensions/psr-bridge/blob/main/docs/configuration.md#rbac-with-several-workers).
 
 ## Stateless application settings
 
