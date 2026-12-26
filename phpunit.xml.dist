@@ -10,6 +10,10 @@
   failOnWarning="true"
   stopOnFailure="false"
 >
+  <extensions>
+      <bootstrap class="yii2\extensions\roadrunner\tests\support\MockerExtension"/>
+  </extensions>
+
   <testsuites>
     <testsuite name="Yii2Extensions-RoadRunner">
       <directory>tests</directory>

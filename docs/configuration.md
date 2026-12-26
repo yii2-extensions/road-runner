@@ -147,6 +147,20 @@ To keep a wider context, add every sensitive key to `maskVars` together with its
 `_SERVER.DB_PASSWORD`. Starting the server with only the environment variables the application needs reduces what a
 worker can expose.
 
+### Runtime panel of the debugger
+
+The Runtime panel of [`yii2-extensions/debug`](https://github.com/yii2-extensions/debug) describes the server without
+configuration: the runner registers a description of RoadRunner as the `runtime` application component, which the
+debugger reads. This package does not require the debugger.
+
+The panel shows the RoadRunner version, the transport between RoadRunner and its workers, and a table with the process
+ID, status, handled requests, memory, CPU share and start time of each HTTP worker.
+
+The table comes from the RPC server, so `.rr.yaml` needs the `rpc` section of the
+[README configuration](../README.md#roadrunner-configuration). The debugger opens one connection per captured request
+and waits at most one second for the connection and for each part of the answer. Without the `rpc` section, or when the
+call fails, the `RPC` value gives the reason and the rest of the panel is not affected.
+
 ### URLs without an entry script
 
 A RoadRunner worker receives no `SCRIPT_NAME`, so the bridge reports an empty script URL. With pretty URLs disabled, Yii

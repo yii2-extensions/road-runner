@@ -1,5 +1,14 @@
 {
-    "symbol-whitelist": ["Yii"],
+    "symbol-whitelist": [
+        "Spiral\\Goridge\\Exception\\RelayException",
+        "Spiral\\Goridge\\Exception\\TransportException",
+        "Spiral\\Goridge\\Frame",
+        "Spiral\\Goridge\\Relay",
+        "Spiral\\Goridge\\RPC\\RPC",
+        "Spiral\\Goridge\\StreamRelay",
+        "Spiral\\RoadRunner\\WorkerPool",
+        "Yii"
+    ],
     "php-core-extensions": [
         "Core",
         "date",

@@ -47,6 +47,8 @@ final class RoadRunner
     {
         $worker = Yii::$container->get(PSR7WorkerInterface::class);
 
+        (new Runtime($this->app))->register();
+
         $recycle = false;
         $failure = null;
 
