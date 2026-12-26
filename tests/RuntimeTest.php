@@ -6,6 +6,7 @@ namespace yii2\extensions\roadrunner\tests;
 
 use PHPUnit\Framework\Attributes\{DataProviderExternal, Group, TestWith};
 use Spiral\RoadRunner\Http\PSR7WorkerInterface;
+use Xepozz\InternalMocker\MockerState;
 use yii2\extensions\roadrunner\{RoadRunner, Runtime};
 use yii2\extensions\roadrunner\tests\provider\RuntimeProvider;
 use yii2\extensions\roadrunner\tests\support\TestCase;
@@ -128,6 +129,39 @@ final class RuntimeTest extends TestCase
         );
         self::assertSame(
             ['Relay' => 'pipes', 'RPC' => $expected],
+            $facts['sections']['RoadRunner'],
+            'Reason must be reported.',
+        );
+        self::assertArrayNotHasKey(
+            'tables',
+            $facts,
+            'No worker is known.',
+        );
+    }
+
+    public function testReportsMissingMemoryForAnswer(): void
+    {
+        $this->startServer('answer', []);
+
+        MockerState::addCondition(
+            'yii2\\extensions\\roadrunner',
+            'fopen',
+            [
+                'php://memory',
+                'w+b',
+                false,
+                null,
+            ],
+            false,
+        );
+
+        $facts = $this->runtime()->getDetails();
+
+        self::assertSame(
+            [
+                'Relay' => 'pipes',
+                'RPC' => 'unavailable: No memory for the answer.',
+            ],
             $facts['sections']['RoadRunner'],
             'Reason must be reported.',
         );

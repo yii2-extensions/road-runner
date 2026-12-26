@@ -7,7 +7,6 @@ namespace yii2\extensions\roadrunner;
 use Spiral\Goridge\Exception\{RelayException, TransportException};
 use Spiral\Goridge\{Frame, Relay, StreamRelay};
 
-use function fopen;
 use function fwrite;
 use function ord;
 use function rewind;
@@ -90,6 +89,7 @@ final class RpcRelay extends Relay
         /** @var array{1: int} $payloadSize */
         $payloadSize = unpack('V', $header, 2);
 
+        // not imported: the tests replace `fopen()` of this namespace to make it fail.
         $frame = fopen('php://memory', 'w+b');
 
         if ($frame === false) {
