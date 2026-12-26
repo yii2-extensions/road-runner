@@ -41,7 +41,7 @@ final class RuntimeTest extends TestCase
     /**
      * Variables that the provider reads, with their values before each test.
      *
-     * @var array<string, string|false>
+     * @var array<string, false|string>
      */
     private array $environment = [];
 
