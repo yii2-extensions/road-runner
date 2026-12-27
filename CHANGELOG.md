@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.6.4 Under development
 
+- docs: require `yii2-extensions/debug` `^0.4` in the debugger section of the `README.md`.
+
 ## 0.6.3 December 27, 2026
 
 - fix: name the runtime facts shown by the debugger `Worker transport` and `RPC server` instead of `Relay` and `RPC`.
