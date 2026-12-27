@@ -138,7 +138,7 @@ For enhanced debugging capabilities and proper time display in RoadRunner, insta
 Yii 22.
 
 ```bash
-composer require --dev yii2-extensions/debug:^0.2
+composer require --dev yii2-extensions/debug:^0.4
 ```
 
 Add the following to your development configuration (`config/web.php`):
