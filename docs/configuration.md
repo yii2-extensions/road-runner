@@ -153,8 +153,9 @@ The Runtime panel of [`yii2-extensions/debug`](https://github.com/yii2-extension
 configuration: the runner registers a description of RoadRunner as the `runtime` application component, which the
 debugger reads. This package does not require the debugger.
 
-The panel shows the RoadRunner version, the transport between RoadRunner and its workers, and a table with the process
-ID, status, handled requests, memory, CPU share and start time of each HTTP worker.
+The Runtime card shows the RoadRunner version, the transport between RoadRunner and its PHP workers (`Worker transport`)
+and whether the RPC server answered (`RPC server`). Below, a table lists the process ID, status, handled requests,
+memory, CPU share and start time of each HTTP worker.
 
 The header of every debugger page shows the RoadRunner logo with the server version. The logo has its own
 [notice](../resources/LICENSE.md).
@@ -162,7 +163,7 @@ The header of every debugger page shows the RoadRunner logo with the server vers
 The table comes from the RPC server, so `.rr.yaml` needs the `rpc` section of the
 [README configuration](../README.md#roadrunner-configuration). The debugger opens one connection per captured request
 and waits at most one second for the connection and for each part of the answer. Without the `rpc` section, or when the
-call fails, the `RPC` value gives the reason and the rest of the panel is not affected.
+call fails, the `RPC server` value gives the reason and the rest of the panel is not affected.
 
 ### URLs without an entry script
 

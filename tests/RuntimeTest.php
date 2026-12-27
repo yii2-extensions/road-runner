@@ -69,8 +69,8 @@ final class RuntimeTest extends TestCase
         self::assertSame(
             [
                 'RoadRunner' => [
-                    'Relay' => 'pipes',
-                    'RPC' => 'available',
+                    'Worker transport' => 'pipes',
+                    'RPC server' => 'available',
                 ],
             ],
             $facts['sections'],
@@ -139,7 +139,10 @@ final class RuntimeTest extends TestCase
             'Wait must end after one second.',
         );
         self::assertSame(
-            ['Relay' => 'pipes', 'RPC' => $expected],
+            [
+                'Worker transport' => 'pipes',
+                'RPC server' => $expected,
+            ],
             $facts['sections']['RoadRunner'],
             'Reason must be reported.',
         );
@@ -170,8 +173,8 @@ final class RuntimeTest extends TestCase
 
         self::assertSame(
             [
-                'Relay' => 'pipes',
-                'RPC' => 'unavailable: No memory for the answer.',
+                'Worker transport' => 'pipes',
+                'RPC server' => 'unavailable: No memory for the answer.',
             ],
             $facts['sections']['RoadRunner'],
             'Reason must be reported.',
@@ -197,7 +200,7 @@ final class RuntimeTest extends TestCase
 
         self::assertStringStartsWith(
             'unavailable: Connection failed: ',
-            $this->runtime()->getDetails()['sections']['RoadRunner']['RPC'],
+            $this->runtime()->getDetails()['sections']['RoadRunner']['RPC server'],
             'Refusal must be reported without a PHP warning.',
         );
     }
@@ -231,8 +234,8 @@ final class RuntimeTest extends TestCase
             [
                 'sections' => [
                     'RoadRunner' => [
-                        'Relay' => 'tcp',
-                        'RPC' => 'not configured',
+                        'Worker transport' => 'tcp',
+                        'RPC server' => 'not configured',
                     ],
                 ],
             ],
