@@ -31,10 +31,10 @@ final class Runtime extends AbstractRuntime implements RuntimeLogoInterface
      * Returns the transport of the worker and the pool of HTTP workers.
      *
      * The pool comes from the RPC server of RoadRunner, over a connection opened for the call. When the server is not
-     * configured or does not answer in time, the `RPC` value says so and the table is missing.
+     * configured or does not answer in time, the `RPC server` value says so and the table is missing.
      *
      * @return array{
-     *   sections: array{RoadRunner: array{Relay: string, RPC: string}},
+     *   sections: array{RoadRunner: array{'Worker transport': string, 'RPC server': string}},
      *   tables?: array{'HTTP workers': array{columns: list<string>, rows: list<list<bool|float|int|string>>}},
      * } Transport, state of the RPC server and, when it answers, one row per worker.
      */
@@ -49,8 +49,8 @@ final class Runtime extends AbstractRuntime implements RuntimeLogoInterface
             return [
                 'sections' => [
                     'RoadRunner' => [
-                        'Relay' => $relay,
-                        'RPC' => 'not configured',
+                        'Worker transport' => $relay,
+                        'RPC server' => 'not configured',
                     ],
                 ],
             ];
@@ -62,8 +62,8 @@ final class Runtime extends AbstractRuntime implements RuntimeLogoInterface
             return [
                 'sections' => [
                     'RoadRunner' => [
-                        'Relay' => $relay,
-                        'RPC' => "unavailable: {$e->getMessage()}",
+                        'Worker transport' => $relay,
+                        'RPC server' => "unavailable: {$e->getMessage()}",
                     ],
                 ],
             ];
@@ -74,8 +74,8 @@ final class Runtime extends AbstractRuntime implements RuntimeLogoInterface
         return [
             'sections' => [
                 'RoadRunner' => [
-                    'Relay' => $relay,
-                    'RPC' => 'available',
+                    'Worker transport' => $relay,
+                    'RPC server' => 'available',
                 ],
             ],
             'tables' => [
