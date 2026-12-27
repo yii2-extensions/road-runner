@@ -13,8 +13,10 @@ use yii2\extensions\roadrunner\tests\support\TestCase;
 
 use function array_map;
 use function date;
+use function dirname;
 use function fclose;
 use function fgets;
+use function file_get_contents;
 use function getenv;
 use function getmypid;
 use function is_resource;
@@ -110,6 +112,15 @@ final class RuntimeTest extends TestCase
             ],
             $facts['tables'] ?? null,
             'Each worker must fill one row.',
+        );
+    }
+
+    public function testProvidesTheLogo(): void
+    {
+        self::assertSame(
+            file_get_contents(dirname(__DIR__) . '/resources/logo.svg'),
+            $this->runtime()->getLogo(),
+            'Debugger must get the packaged file.',
         );
     }
 

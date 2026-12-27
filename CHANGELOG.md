@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.6.2 Under development
 
+- feat: provide the RoadRunner logo to the debugger, which shows it in the page header next to the server name and version.
+
 ## 0.6.1 December 26, 2026
 
 - feat: describe the server version and the pool of HTTP workers to the Runtime panel of the debugger through the PSR bridge.

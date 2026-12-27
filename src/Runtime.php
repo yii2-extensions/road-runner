@@ -8,11 +8,13 @@ use Spiral\Goridge\RPC\RPC;
 use Spiral\RoadRunner\Informer\Worker;
 use Spiral\RoadRunner\WorkerPool;
 use Throwable;
-use yii2\extensions\psrbridge\runtime\AbstractRuntime;
+use yii2\extensions\psrbridge\runtime\{AbstractRuntime, RuntimeLogoInterface};
 
 use function array_map;
 use function array_values;
+use function dirname;
 use function explode;
+use function file_get_contents;
 use function getenv;
 use function intdiv;
 use function round;
@@ -23,7 +25,7 @@ use function round;
  * Of the environment it reads only `RR_RELAY`, `RR_RPC` and `RR_VERSION`, which RoadRunner sets for its workers.
  * {@see RoadRunner::run()} registers it; applications do not construct it.
  */
-final class Runtime extends AbstractRuntime
+final class Runtime extends AbstractRuntime implements RuntimeLogoInterface
 {
     /**
      * Returns the transport of the worker and the pool of HTTP workers.
@@ -102,6 +104,14 @@ final class Runtime extends AbstractRuntime
                 ],
             ],
         ];
+    }
+
+    /**
+     * Returns the logo of RoadRunner as an SVG document.
+     */
+    public function getLogo(): string
+    {
+        return (string) file_get_contents(dirname(__DIR__) . '/resources/logo.svg');
     }
 
     /**
