@@ -17,7 +17,7 @@ use function sprintf;
  *
  * @see Application for the PSR bridge application implementation.
  */
-final class RoadRunner
+final readonly class RoadRunner
 {
     /**
      * Creates a new instance of the {@see RoadRunner} class.
@@ -26,7 +26,7 @@ final class RoadRunner
      *
      * @phpstan-param Application<IdentityInterface> $app
      */
-    public function __construct(private readonly Application $app) {}
+    public function __construct(private Application $app) {}
 
     /**
      * Processes requests from the configured {@see Application} instance until the worker returns `null`.
@@ -47,19 +47,12 @@ final class RoadRunner
     {
         $worker = Yii::$container->get(PSR7WorkerInterface::class);
 
-        (new Runtime($this->app))->register();
+        new Runtime($this->app)->register();
 
-        $recycle = false;
         $failure = null;
 
         try {
             while (($request = $worker->waitRequest()) !== null) {
-                if ($recycle) {
-                    $worker->getWorker()->stop();
-
-                    continue;
-                }
-
                 $success = false;
 
                 try {
@@ -103,14 +96,18 @@ final class RoadRunner
                         }
                     } catch (Throwable $e) {
                         $failure = $e;
-                        $recycle = true;
                     }
 
-                    unset($response, $body, $e, $readFailure);
+                    unset($request, $response, $body, $e, $readFailure, $error);
                 }
 
-                if ($failure === null) {
-                    $recycle = $this->app->clean();
+                if ($failure !== null || $this->app->clean()) {
+                    // Decline each dispatch without retaining its request while waiting for the next one.
+                    while ($worker->waitRequest() !== null) {
+                        $worker->getWorker()->stop();
+                    }
+
+                    break;
                 }
             }
         } finally {

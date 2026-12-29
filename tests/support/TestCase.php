@@ -57,11 +57,14 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
      *   vendorPath?: string
      * } $config
      * @phpstan-param class-string<Application<IdentityInterface>> $applicationClass
+     *
      * @phpstan-return Application<IdentityInterface>
      */
     protected function application(array $config = [], string $applicationClass = Application::class): Application
     {
-        /** @phpstan-var array<string, mixed> $configApplication */
+        /**
+         * @phpstan-var array<string, mixed> $configApplication
+         */
         $configApplication = ArrayHelper::merge(
             [
                 'id' => 'stateless-app',

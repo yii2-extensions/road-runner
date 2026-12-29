@@ -33,6 +33,20 @@ Preview the refactoring without modifying files.
 composer rector-check
 ```
 
+## CI matrix and Yii resolution
+
+CI runs PHPUnit on PHP 8.4, 8.5 and 8.6 with Yii `2.0.56` (the minimum supported release) and `22.0.x-dev`. The PHP 8.6
+jobs ignore Composer platform requirements, so a passing job alone does not establish installability on PHP 8.6. Use
+separate disposable checkouts to repeat each resolution locally without sharing dependencies or lock files.
+
+```bash
+composer update --with yiisoft/yii2:2.0.56 --with-all-dependencies
+composer tests
+composer audit
+```
+
+Repeat in the other checkout with `--with yiisoft/yii2:22.0.x-dev`. Keep advisory blocking enabled for both runs.
+
 ## Coding standards (ECS)
 
 Check coding standards without modifying files.
@@ -141,18 +155,8 @@ composer static -- --memory-limit=512M
 
 ## Worker compatibility checks
 
-Run the package suite with each supported Yii line in an isolated checkout, keeping PHP 8.3 or higher:
-
-```bash
-composer require yiisoft/yii2:2.0.56 --with-all-dependencies
-composer tests
-composer require yiisoft/yii2:22.0.x-dev --with-all-dependencies
-composer tests
-```
-
-These commands change the checkout's Composer requirements and lock file; use disposable checkouts for a matrix. The
-suite uses real bridge request/response processing with mocked RoadRunner transport. It covers emission and processing
-failures, after-send ordering, finalization when error reporting fails, declined dispatches during recycling,
+The suite uses real bridge request/response processing with mocked RoadRunner transport. It covers emission and
+processing failures, after-send ordering, finalization when error reporting fails, declined dispatches during recycling,
 preservation of finalization and shutdown exceptions, session cookie selection, and upload reset. It does not start the
 RoadRunner server.
 

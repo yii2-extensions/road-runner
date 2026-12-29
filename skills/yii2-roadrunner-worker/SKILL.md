@@ -7,7 +7,7 @@ license: BSD-3-Clause
 # Integrate the Yii RoadRunner worker
 
 Use `yii2\extensions\roadrunner\RoadRunner` with `yii2\extensions\psrbridge\http\Application`. Check the installed
-package revisions and Composer requirements before copying examples. The adapter requires PHP 8.3+, Yii
+package revisions and Composer requirements before copying examples. The adapter requires PHP 8.4+, Yii
 `~2.0.56 || ^22.0@dev`, and PSR Bridge's `finalize()` lifecycle.
 
 ## Read the relevant contract

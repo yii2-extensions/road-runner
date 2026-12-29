@@ -57,7 +57,7 @@ final class Runtime extends AbstractRuntime implements RuntimeLogoInterface
         }
 
         try {
-            $workers = (new WorkerPool(new RPC(new RpcRelay($address))))->getWorkers('http')->getWorkers();
+            $workers = new WorkerPool(new RPC(new RpcRelay($address)))->getWorkers('http')->getWorkers();
         } catch (Throwable $e) {
             return [
                 'sections' => [
