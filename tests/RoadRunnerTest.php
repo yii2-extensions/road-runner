@@ -811,7 +811,7 @@ final class RoadRunnerTest extends TestCase
                             UPLOAD_ERR_OK,
                             'first.txt',
                         ),
-                    ]
+                    ],
                 ),
             $request->withCookieParams([$sessionName => $signedCookie('visitor-b')]),
             $request,
