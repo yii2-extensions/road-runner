@@ -25,7 +25,7 @@
         }
     ],
     "require": {
-        "php": ">=8.3",
+        "php": ">=8.4",
         "ext-sockets": "*",
         "psr/http-factory": "^1.1",
         "psr/http-message": "^2.0",
@@ -33,13 +33,13 @@
         "spiral/roadrunner-cli": "^3.0",
         "spiral/roadrunner-http": "^v4.1",
         "spiral/roadrunner-worker": "^3.6",
-        "yii2-extensions/psr-bridge": "^0.6.2",
+        "yii2-extensions/psr-bridge": "^0.7",
         "yiisoft/yii2": "~2.0.56 || ^22.0@dev"
     },
     "require-dev": {
         "infection/infection": "^0.35",
         "httpsoft/http-message": "^1.1",
-        "php-forge/coding-standard": "^0.3",
+        "php-forge/coding-standard": "^0.4",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan-strict-rules": "^2.0.3",
         "phpunit/phpunit": "^12.5",
@@ -58,7 +58,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.7.x-dev"
+            "dev-main": "0.8.x-dev"
         },
         "skills": {
             "source": "skills"

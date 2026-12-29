@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace yii2\extensions\roadrunner\tests;
 
+use Closure;
+use Generator;
 use HttpSoft\Message\Response as PsrResponse;
+use HttpSoft\Message\{ServerRequestFactory, UploadedFileFactory};
+use RuntimeException;
+use Spiral\RoadRunner\Http\HttpWorker;
+use yii2\extensions\roadrunner\tests\support\stub\FailingReadStream;
 use HttpSoft\Message\{ServerRequest, StreamFactory, UploadedFile, Uri};
-use PHPUnit\Framework\Attributes\{Group, TestWith};
+use PHPUnit\Framework\Attributes\{DataProviderExternal, Group, TestWith};
 use Psr\Http\Message\{ResponseInterface, StreamInterface};
 use Spiral\RoadRunner\Http\{PSR7Worker, PSR7WorkerInterface};
 use Spiral\RoadRunner\WorkerInterface;
@@ -17,6 +23,7 @@ use yii\console\ExitCode;
 use yii\di\NotInstantiableException;
 use yii2\extensions\psrbridge\http\{Application, Response};
 use yii2\extensions\roadrunner\RoadRunner;
+use yii2\extensions\roadrunner\tests\provider\RoadRunnerProvider;
 use yii2\extensions\roadrunner\tests\support\stub\ProbeApplication;
 use yii2\extensions\roadrunner\tests\support\TestCase;
 
@@ -24,6 +31,8 @@ use function array_key_exists;
 
 /**
  * Unit tests for the {@see RoadRunner} worker runtime integration.
+ *
+ * {@see RoadRunnerProvider} for test case data providers.
  */
 #[Group('roadrunner')]
 final class RoadRunnerTest extends TestCase
@@ -109,7 +118,7 @@ final class RoadRunnerTest extends TestCase
 
         self::assertSame(
             ExitCode::OK,
-            (new RoadRunner($app))->run(),
+            new RoadRunner($app)->run(),
             'Failed requests must also check worker memory.',
         );
     }
@@ -315,7 +324,7 @@ final class RoadRunnerTest extends TestCase
 
         self::assertSame(
             ExitCode::OK,
-            (new RoadRunner($app))->run(),
+            new RoadRunner($app)->run(),
             'The worker must accept the next request.',
         );
         self::assertSame(
@@ -376,7 +385,7 @@ final class RoadRunnerTest extends TestCase
             ->method('clean');
 
         try {
-            (new RoadRunner($app))->run();
+            new RoadRunner($app)->run();
 
             self::fail(
                 'Finalization failures must propagate after the worker shutdown handshake.',
@@ -392,10 +401,11 @@ final class RoadRunnerTest extends TestCase
 
     public function testRunMethodDeclinesRepeatedDispatchesWhenMemoryLimitIsReached(): void
     {
-        $request = new ServerRequest();
-
         $worker = $this->createMock(WorkerInterface::class);
         $psr7Worker = $this->createMock(PSR7WorkerInterface::class);
+
+        $waits = 0;
+        $declined = null;
 
         $psr7Worker
             ->method('getWorker')
@@ -403,7 +413,27 @@ final class RoadRunnerTest extends TestCase
         $psr7Worker
             ->expects(self::exactly(4))
             ->method('waitRequest')
-            ->willReturn($request, $request, $request, null);
+            ->willReturnCallback(
+                static function () use (&$waits, &$declined): ServerRequest|null {
+                    if (++$waits === 1) {
+                        return new ServerRequest();
+                    }
+
+                    self::assertNull(
+                        $declined?->get(),
+                        'The worker must release a declined request before waiting again.',
+                    );
+
+                    if ($waits === 4) {
+                        return null;
+                    }
+
+                    $request = new ServerRequest();
+                    $declined = WeakReference::create($request);
+
+                    return $request;
+                },
+            );
         $psr7Worker
             ->expects(self::once())
             ->method('respond');
@@ -433,7 +463,7 @@ final class RoadRunnerTest extends TestCase
 
         self::assertSame(
             ExitCode::OK,
-            (new RoadRunner($app))->run(),
+            new RoadRunner($app)->run(),
             'Recycling must stop without handling new work.',
         );
     }
@@ -494,7 +524,7 @@ final class RoadRunnerTest extends TestCase
         Event::on(
             Response::class,
             Response::EVENT_AFTER_SEND,
-            static function (): void {
+            static function (): never {
                 throw new Exception('After-send failed.');
             },
         );
@@ -592,7 +622,7 @@ final class RoadRunnerTest extends TestCase
             'Reporting failed.',
         );
 
-        (new RoadRunner($app))->run();
+        new RoadRunner($app)->run();
     }
 
     public function testRunMethodFormatsErrorMessageCorrectly(): void
@@ -776,7 +806,7 @@ final class RoadRunnerTest extends TestCase
                 ->withUploadedFiles(
                     [
                         'file' => new UploadedFile(
-                            (new StreamFactory())->createStream('contents'),
+                            new StreamFactory()->createStream('contents'),
                             8,
                             UPLOAD_ERR_OK,
                             'first.txt',
@@ -819,7 +849,7 @@ final class RoadRunnerTest extends TestCase
 
         self::assertSame(
             ExitCode::OK,
-            (new RoadRunner($app))->run(),
+            new RoadRunner($app)->run(),
             'The runner must process every visitor.',
         );
         self::assertSame(
@@ -879,15 +909,15 @@ final class RoadRunnerTest extends TestCase
 
             return $waits < 3 ? new ServerRequest() : null;
         };
-        $worker = new class ($transport, $wait) implements PSR7WorkerInterface {
-            private readonly \Spiral\RoadRunner\Http\HttpWorker $httpWorker;
+        $worker = new readonly class ($transport, $wait) implements PSR7WorkerInterface {
+            private HttpWorker $httpWorker;
 
             /**
              * @param \Closure(): (ServerRequest|null) $wait
              */
-            public function __construct(private readonly WorkerInterface $transport, private readonly \Closure $wait)
+            public function __construct(private WorkerInterface $transport, private Closure $wait)
             {
-                $this->httpWorker = new \Spiral\RoadRunner\Http\HttpWorker($transport);
+                $this->httpWorker = new HttpWorker($transport);
             }
 
             public function getWorker(): WorkerInterface
@@ -902,7 +932,7 @@ final class RoadRunnerTest extends TestCase
 
             public function respond(ResponseInterface $response): void
             {
-                $chunks = static function (StreamInterface $body): \Generator {
+                $chunks = static function (StreamInterface $body): Generator {
                     yield $body->read(3);
 
                     return $body->read(3);
@@ -924,10 +954,10 @@ final class RoadRunnerTest extends TestCase
             ->method('handle')
             ->willReturnCallback(
                 static function () use ($references): ResponseInterface {
-                    $body = new \yii2\extensions\roadrunner\tests\support\stub\FailingReadStream();
+                    $body = new FailingReadStream();
                     $references->body = WeakReference::create($body);
 
-                    return (new PsrResponse())->withBody($body);
+                    return new PsrResponse()->withBody($body);
                 },
             );
         $app
@@ -940,12 +970,12 @@ final class RoadRunnerTest extends TestCase
 
         try {
             try {
-                (new RoadRunner($app))->run();
+                new RoadRunner($app)->run();
 
                 self::fail(
                     'The original stream failure must propagate after recycling.',
                 );
-            } catch (\RuntimeException $e) {
+            } catch (RuntimeException $e) {
                 self::assertSame(
                     'Stream read failed.',
                     $e->getMessage(),
@@ -1022,7 +1052,7 @@ final class RoadRunnerTest extends TestCase
             ->method('clean');
 
         try {
-            (new RoadRunner($app))->run();
+            new RoadRunner($app)->run();
 
             self::fail(
                 'The original finalization failure must propagate when shutdown also fails.',
@@ -1088,7 +1118,7 @@ final class RoadRunnerTest extends TestCase
             ->method('clean');
 
         try {
-            (new RoadRunner($app))->run();
+            new RoadRunner($app)->run();
 
             self::fail(
                 'The finalization failure must propagate.',
@@ -1110,16 +1140,7 @@ final class RoadRunnerTest extends TestCase
     /**
      * @param 0|1|2 $failAt
      */
-    #[TestWith([0, 'read', false])]
-    #[TestWith([1, 'read', false])]
-    #[TestWith([2, 'read', false])]
-    #[TestWith([2, 'eof', false])]
-    #[TestWith([2, 'read', true])]
-    #[TestWith([2, 'read', false, true])]
-    #[TestWith([2, 'read', true, true])]
-    #[TestWith([2, 'read', false, false, true])]
-    #[TestWith([2, 'read', true, false, true])]
-    #[TestWith([2, 'eof', false, false, true])]
+    #[DataProviderExternal(RoadRunnerProvider::class, 'streamingFailures')]
     public function testRunMethodPreservesStreamingFailures(
         int $failAt,
         string $operation,
@@ -1208,9 +1229,9 @@ final class RoadRunnerTest extends TestCase
             ->setConstructorArgs(
                 [
                     $transport,
-                    new \HttpSoft\Message\ServerRequestFactory(),
+                    new ServerRequestFactory(),
                     new StreamFactory(),
-                    new \HttpSoft\Message\UploadedFileFactory(),
+                    new UploadedFileFactory(),
                 ],
             )
             ->onlyMethods(['waitRequest', 'respond'])
@@ -1219,7 +1240,7 @@ final class RoadRunnerTest extends TestCase
             ->method('respond')
             ->willReturnCallback(
                 static function (ResponseInterface $response) use ($worker): void {
-                    $chunks = static function () use ($response): \Generator {
+                    $chunks = static function () use ($response): Generator {
                         $body = $response->getBody();
 
                         yield $body->read(3);
@@ -1250,7 +1271,7 @@ final class RoadRunnerTest extends TestCase
         $app
             ->expects(self::once())
             ->method('handle')
-            ->willReturn((new PsrResponse())
+            ->willReturn(new PsrResponse()
             ->withBody($stream));
 
         $finalizer = $app
@@ -1270,7 +1291,7 @@ final class RoadRunnerTest extends TestCase
         try {
             self::assertSame(
                 ExitCode::OK,
-                (new RoadRunner($app))->run(),
+                new RoadRunner($app)->run(),
                 'Completed attempts must exit normally.',
             );
             self::assertFalse(
@@ -1380,15 +1401,15 @@ final class RoadRunnerTest extends TestCase
                     );
                 }
             };
-        $worker = new class ($transport, $wait, $respond) implements PSR7WorkerInterface {
+        $worker = new readonly class ($transport, $wait, $respond) implements PSR7WorkerInterface {
             /**
              * @param \Closure(): (ServerRequest|null) $wait
              * @param \Closure(ResponseInterface): void $respond
              */
             public function __construct(
-                private readonly WorkerInterface $transport,
-                private readonly \Closure $wait,
-                private readonly \Closure $respond,
+                private WorkerInterface $transport,
+                private Closure $wait,
+                private Closure $respond,
             ) {}
 
             public function getWorker(): WorkerInterface
@@ -1415,8 +1436,8 @@ final class RoadRunnerTest extends TestCase
             ->method('handle')
             ->willReturnCallback(
                 static function () use ($references): ResponseInterface {
-                    $body = (new StreamFactory())->createStream('response');
-                    $response = (new PsrResponse())->withBody($body);
+                    $body = new StreamFactory()->createStream('response');
+                    $response = new PsrResponse()->withBody($body);
                     $references->body = WeakReference::create($body);
                     $references->response = WeakReference::create($response);
 
@@ -1433,7 +1454,7 @@ final class RoadRunnerTest extends TestCase
 
         self::assertSame(
             ExitCode::OK,
-            (new RoadRunner($app))->run(),
+            new RoadRunner($app)->run(),
             'The next dispatch must remain available.',
         );
     }
@@ -1470,9 +1491,9 @@ final class RoadRunnerTest extends TestCase
             ->setConstructorArgs(
                 [
                     $transport,
-                    new \HttpSoft\Message\ServerRequestFactory(),
+                    new ServerRequestFactory(),
                     new StreamFactory(),
-                    new \HttpSoft\Message\UploadedFileFactory(),
+                    new UploadedFileFactory(),
                 ],
             )
             ->onlyMethods(['waitRequest'])
@@ -1490,7 +1511,7 @@ final class RoadRunnerTest extends TestCase
         $app
             ->expects(self::once())
             ->method('handle')
-            ->willReturn((new PsrResponse())->withBody($stream));
+            ->willReturn(new PsrResponse()->withBody($stream));
         $app
             ->expects(self::once())
             ->method('finalize')
@@ -1502,7 +1523,7 @@ final class RoadRunnerTest extends TestCase
 
         self::assertSame(
             ExitCode::OK,
-            (new RoadRunner($app))->run(),
+            new RoadRunner($app)->run(),
             'A reported read failure must not stop the worker.',
         );
     }

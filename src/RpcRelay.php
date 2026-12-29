@@ -66,7 +66,7 @@ final class RpcRelay extends Relay
      */
     public function send(Frame $frame): void
     {
-        (new StreamRelay($this->stream, $this->stream))->send($frame);
+        new StreamRelay($this->stream, $this->stream)->send($frame);
     }
 
     /**
@@ -86,7 +86,9 @@ final class RpcRelay extends Relay
         // the low half of the first byte counts the 32-bit words of the header and the options together.
         $optionsSize = (ord($header[0]) & 0x0F) * 4 - self::HEADER_SIZE;
 
-        /** @var array{1: int} $payloadSize */
+        /**
+         * @var array{1: int} $payloadSize
+         */
         $payloadSize = unpack('V', $header, 2);
 
         // not imported: the tests replace `fopen()` of this namespace to make it fail.
@@ -101,7 +103,7 @@ final class RpcRelay extends Relay
         fwrite($frame, $header . $this->read($optionsSize + $payloadSize[1]));
         rewind($frame);
 
-        return (new StreamRelay($frame, $frame))->waitFrame();
+        return new StreamRelay($frame, $frame)->waitFrame();
     }
 
     /**

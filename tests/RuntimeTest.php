@@ -250,7 +250,7 @@ final class RuntimeTest extends TestCase
 
         $app = $this->application();
 
-        (new RoadRunner($app))->run();
+        new RoadRunner($app)->run();
 
         $runtime = $app->get('runtime');
 

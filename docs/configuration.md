@@ -101,10 +101,10 @@ recycles the worker before propagating the original exception. A partial respons
 outcome. If closing the failed stream also throws, the runner finalizes with `false` and propagates the read and
 transport failures immediately; it does not submit another outcome or reuse the failed transport.
 
-The loop releases its local response and body references before waiting for the next dispatch. A pending exception can
-still retain a body through captured arguments when `zend.exception_ignore_args` is disabled. Those references remain
-until the exception is released; the runner preserves the original exception and its trace instead of changing PHP
-configuration or discarding diagnostic information.
+The loop releases its local request, response and body references before waiting for the next dispatch. It also releases
+each declined request before waiting again. A pending exception can still retain a body through captured arguments when
+`zend.exception_ignore_args` is disabled. Those references remain until the exception is released. The runner preserves
+the original exception and its trace.
 
 ### Cookies, lazy sessions, and persistent components
 
