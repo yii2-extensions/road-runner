@@ -26,8 +26,8 @@
 </p>
 
 <p align="center">
-    <strong>Supercharge your Yii2 applications with RoadRunner blazing-fast HTTP server</strong><br>
-    <em>High-performance workers, automatic memory management, and seamless PSR-7 integration</em>
+    <strong>Run your Yii2 applications on the RoadRunner application server</strong><br>
+    <em>Each worker boots Yii once, on top of the PSR-7 bridge, with the worker pool of the server</em>
 </p>
 
 ## Features
@@ -37,12 +37,6 @@
     <img src="https://raw.githubusercontent.com/yii2-extensions/road-runner/main/docs/svgs/features-mobile.svg" alt="Feature Overview" style="width: 100%;">
 </picture>
 
-## Demo
-
-[![Template](https://img.shields.io/badge/Template-App%20Basic-74AA9C?style=for-the-badge&logo=yii&logoColor=white)](https://github.com/yii2-extensions/app-basic/tree/road-runner)
-
-Explore the ready-to-run Yii2 + RoadRunner application template.
-
 ## Installation
 
 ```bash
@@ -51,44 +45,42 @@ composer require yii2-extensions/road-runner:^0.7 httpsoft/http-message:^1.1
 
 Register the
 [HTTP worker and message factories](https://github.com/yii2-extensions/road-runner/blob/main/docs/configuration.md#http-worker-and-message-factories)
-before starting the entry point. See the
-[installation guide](https://github.com/yii2-extensions/road-runner/blob/main/docs/installation.md) for runtime setup.
+in `config/web.php`. Keep your routes and secret `request.cookieValidationKey`. See the
+[installation guide](https://github.com/yii2-extensions/road-runner/blob/main/docs/installation.md) for the required PHP
+extensions and server versions.
 
 ### Basic Usage
 
-Create your RoadRunner entry point. It replaces the classic entry script: `public/index.php` in the Yii 22 application
-template, `web/index.php` in Yii 2.0. To keep serving the application through a classic SAPI as well, leave that script
-in place, save the worker as a separate file such as `worker.php`, and point `server.command` at it. The examples use
-`web/`; adjust `server.command` and `static.dir` to your document root.
+Save the worker in `web/index.php`. For the Yii `22.0` template, use `public/index.php` and change both paths in
+`.rr.yaml`. To keep a classic PHP entry point, save the worker separately as `web/worker.php` and update
+`server.command`.
 
 ```php
 <?php
 
 declare(strict_types=1);
 
-require __DIR__ . '/../vendor/autoload.php';
-
 use yii2\extensions\psrbridge\http\Application;
 use yii2\extensions\roadrunner\RoadRunner;
 
-// production default (change to 'true' for development)
-defined('YII_DEBUG') or define('YII_DEBUG', false);
-// production default (change to 'dev' for development)
-defined('YII_ENV') or define('YII_ENV', 'prod');
+ini_set('session.use_cookies', '0');
 
-// required with Yii 2.0; Yii 22 autoloads the `Yii` class.
-require __DIR__ . '/../vendor/yiisoft/yii2/Yii.php';
+define('YII_DEBUG', filter_var(getenv('YII_DEBUG'), FILTER_VALIDATE_BOOLEAN));
+define('YII_ENV', getenv('YII_ENV') ?: 'prod');
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+if (!class_exists(Yii::class)) {
+    require dirname(__DIR__) . '/vendor/yiisoft/yii2/Yii.php';
+}
 
 $config = require dirname(__DIR__) . '/config/web.php';
 
-$runner = new RoadRunner(new Application($config));
-
-exit($runner->run());
+exit((new RoadRunner(new Application($config)))->run());
 ```
 
 ### RoadRunner configuration
 
-Create `.rr.yaml` in your project root
+Save this `.rr.yaml` in the project root for RoadRunner `3.6.0`.
 
 ```yaml
 version: "3"
@@ -98,18 +90,11 @@ server:
     command: "php web/index.php"
     relay: pipes
 http:
-    # loopback for local development; set the address your deployment needs.
     address: "127.0.0.1:8080"
-
-    middleware:
-        - static # serve files first
-        - gzip # compress dynamic output
-
+    middleware: [static, compression]
     static:
         dir: web
-        forbid:
-            - .php
-            - .htaccess
+        forbid: [".php", ".htaccess"]
     pool:
         num_workers: 1
         supervisor:
@@ -119,86 +104,42 @@ http:
 ### Start the server
 
 ```bash
-# install RoadRunner binary
-vendor/bin/rr get-binary --filter=3.3.2 --no-config
+vendor/bin/rr get-binary --filter=3.6.0 --no-config
 ./rr --version
-
-# start the server; `-p` writes the `.pid` file that `./rr stop` needs
 ./rr serve -p
 ```
 
-> [!IMPORTANT]
->
-> Your application will be available at `http://127.0.0.1:8080` (or `http://localhost:8080`) or at the address set in
-> `http.address` in `.rr.yaml`.
+Open <http://127.0.0.1:8080/> or the address set in `http.address`. The `-p` option writes the PID file that `./rr stop`
+reads. See the [worker examples](https://github.com/yii2-extensions/road-runner/blob/main/docs/examples.md) for
+debugging and file uploads.
 
-### Development & Debugging
+## Benchmark
 
-For enhanced debugging capabilities and proper time display in RoadRunner, install the debug extension. It requires
-Yii 22.
+A local client sent 48 requests/s to `GET /orders?page=2` across 96 authenticated sessions. RoadRunner `3.6.0` used two
+PHP workers. The client, PHP `8.5.14`, PostgreSQL and Valkey shared a Ryzen 5 5600X. OPcache was on and JIT was off.
 
-```bash
-composer require --dev yii2-extensions/debug:^0.4
-```
+| Yii          | Adapter | PSR Bridge | p50 (ms) | p95 (ms) | p99 (ms) | CPU (ms/response) | PSS (MiB) |
+| ------------ | ------- | ---------- | -------: | -------: | -------: | ----------------: | --------: |
+| `2.0.56`     | `0.7.0` | `0.7.0`    |     2.49 |     2.88 |     3.76 |              1.70 |     155.6 |
+| `2.0.56`     | `0.6.3` | `0.6.2`    |     2.51 |     2.97 |     4.23 |              1.72 |     155.3 |
+| `22.0.x-dev` | `0.7.0` | `0.7.0`    |     2.49 |     2.87 |     3.64 |              1.71 |     155.6 |
+| `22.0.x-dev` | `0.6.3` | `0.6.2`    |     2.49 |     2.88 |     3.75 |              1.71 |     155.5 |
 
-Add the following to your development configuration (`config/web.php`):
-
-```php
-<?php
-
-declare(strict_types=1);
-
-use yii\debug\Module;
-
-if (YII_ENV_DEV) {
-    // configuration adjustments for 'dev' environment
-    $config['bootstrap'][] = 'debug';
-    $config['modules']['debug'] = [
-        'class' => Module::class,
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
-    ];
-}
-```
-
-### File Upload Handling
-
-For enhanced file upload support in worker environments, use the PSR-7 bridge UploadedFile class instead of the standard
-Yii2 implementation.
-
-```php
-<?php
-
-declare(strict_types=1);
-
-use yii2\extensions\psrbridge\http\{Response, UploadedFile};
-
-final class FileController extends \yii\web\Controller
-{
-    public function actionUpload(): Response
-    {
-        $file = UploadedFile::getInstanceByName('avatar');
-
-        if ($file !== null && $file->error === UPLOAD_ERR_OK) {
-            // validate the file before saving; choose a server-controlled storage name
-            $file->saveAs('@runtime/uploads/' . bin2hex(random_bytes(16)) . '.bin');
-        }
-
-        return $this->asJson(['status' => 'uploaded']);
-    }
-}
-```
-
-Create the destination directory and apply your application's upload validation before using this example.
+Each row shows the median across four 30-second runs. CPU time and proportional set size (PSS) include RoadRunner and
+PHP. All 23,040 responses passed validation and arrived within 30 seconds. The highest median p99 was 4.23 ms on Yii
+`2.0.56` with adapter `0.6.3`. See the
+[methodology and results](https://github.com/yii2-extensions/road-runner/blob/main/docs/benchmark.md) for the SQL, all
+three rates and the paired release comparison.
 
 ## Documentation
 
-Practical guides and a complete worker example for RoadRunner and PSR-7 integration.
+Set up a RoadRunner worker, configure the bridge and check the application.
 
 - 📚 [Installation Guide](https://github.com/yii2-extensions/road-runner/blob/main/docs/installation.md)
 - ⚙️ [Configuration Guide](https://github.com/yii2-extensions/road-runner/blob/main/docs/configuration.md)
 - 💡 [Worker Examples](https://github.com/yii2-extensions/road-runner/blob/main/docs/examples.md)
 - 🔄 [Upgrade Guide](UPGRADE.md)
+- 📊 [Benchmark](https://github.com/yii2-extensions/road-runner/blob/main/docs/benchmark.md)
 - 🧪 [Testing Guide](https://github.com/yii2-extensions/road-runner/blob/main/docs/testing.md)
 
 The guides and the [API reference](https://yii2-framework.github.io/docs/extensions/road-runner/reference/) generated

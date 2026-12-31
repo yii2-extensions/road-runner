@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.7.1 Under development
 
+- docs: add the benchmark guide with its results in `README.md` and rewrite the usage and installation guides.
+
 ## 0.7.0 December 29, 2026
 
 - docs: require `yii2-extensions/debug` `^0.4` in the debugger section of the `README.md`.

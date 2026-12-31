@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- PHP 8.4 or higher with `sockets`, `filter`, and `mbstring` enabled.
+- PHP `8.4` or higher with `sockets`, `filter`, and `mbstring` enabled.
 - Composer.
 - RoadRunner `^3.3.2` with HTTP support.
 - Yii `~2.0.56 || ^22.0@dev`. Check the selected framework's PHP requirements too.
@@ -24,17 +24,22 @@ and sessions, and create the [entry point and `.rr.yaml`](../README.md#basic-usa
 
 ## Start RoadRunner
 
-From the application root, obtain a binary compatible with the installed RoadRunner constraint and start it:
+From the application root, install the server used in the [README configuration](../README.md#roadrunner-configuration)
+and start it.
 
 ```bash
-vendor/bin/rr get-binary --filter=3.3.2 --no-config
+vendor/bin/rr get-binary --filter=3.6.0 --no-config
 ./rr --version
 ./rr serve -p
 ```
 
-Use the binary's version output to verify the selected version. The Composer packages alone do not start the server. The
-`-p` option writes a `.pid` file in the working directory; `./rr stop` reads it and fails when the server was started
-without it, in which case stop the server with an interrupt signal such as Ctrl+C. Keep `.pid` out of version control.
-Keep PHP output on the worker's protocol channel free of `echo`, debug dumps, and accidental output.
+The [RoadRunner `3.6.0` example](https://github.com/roadrunner-server/roadrunner/blob/v3.6.0/.rr.yaml#L658-L668) uses
+the `compression` middleware. If you run
+[RoadRunner `3.3.2`](https://github.com/roadrunner-server/roadrunner/blob/v3.3.2/.rr.yaml), use `gzip` in its place.
+
+Check the version printed by `./rr --version`. Composer installs the PHP packages. You still need to start the server.
+The `-p` option writes the `.pid` file that `./rr stop` reads. If you started RoadRunner without `-p`, stop it with
+Ctrl+C. Keep `.pid` out of version control and keep the worker's protocol channel free of `echo`, debug dumps and
+accidental output.
 
 [Back to documentation](../README.md#documentation)
